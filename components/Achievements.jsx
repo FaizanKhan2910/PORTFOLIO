@@ -49,7 +49,7 @@ export default function Achievements() {
           </span>
         </div>
 
-        {/* 3× Hackathon Champion Interactive Stage */}
+        {/* 4× Hackathon Podiums Interactive Stage */}
         <HackathonTrophy isMobile={isMobile} />
       </div>
     </section>

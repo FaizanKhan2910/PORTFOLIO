@@ -12,6 +12,7 @@ export type ToolCategory =
   | 'AI/ML & LLM'
   | 'Cloud & DevOps'
   | 'Dev Tools & Geo'
+  | 'CS Fundamentals'
 
 interface ToolChip {
   id: string
@@ -23,12 +24,13 @@ interface ToolChip {
 
 export const ALL_SKILLS_DATA: Record<ToolCategory, string[]> = {
   'Languages': ['Java', 'JavaScript (ES6+)', 'TypeScript', 'Python', 'SQL'],
-  'Frontend': ['React', 'Next.js', 'Vite', 'Redux Toolkit', 'Tailwind CSS', 'Bootstrap', 'HTML5', 'CSS3', 'Framer Motion'],
-  'Backend & APIs': ['Node.js', 'Express.js', 'FastAPI', 'REST APIs', 'WebSockets', 'JWT', 'Passport.js', 'Bcrypt', 'Joi', 'Prisma ORM'],
+  'Frontend': ['React', 'Next.js', 'Vite', 'Redux Toolkit', 'Tailwind CSS', 'Bootstrap', 'HTML5', 'CSS3', 'Framer Motion', 'Responsive Design', 'Component Architecture'],
+  'Backend & APIs': ['Node.js', 'Express.js', 'FastAPI', 'REST APIs', 'WebSockets', 'JWT', 'Passport.js', 'Bcrypt', 'Joi', 'Middleware', 'Authentication & Authorization', 'Prisma ORM'],
   'Databases': ['MongoDB', 'MongoDB Atlas', 'PostgreSQL', 'Supabase', 'Qdrant'],
-  'AI/ML & LLM': ['YOLOv8', 'Computer Vision', 'Image Processing', 'Object Detection', 'Llama 3', 'Gemini API', 'Groq API', 'LLM Integration', 'Prompt Engineering', 'Embeddings', 'RAG', 'Vector Search'],
+  'AI/ML & LLM': ['LLM Integration', 'LangChain', 'LangGraph', 'MCP', 'LLM Agents', 'Function Calling', 'Embeddings', 'RAG', 'Vector Search', 'Prompt Engineering', 'Gemini API', 'Groq API', 'Computer Vision', 'YOLOv8', 'Llama 3', 'Image Processing', 'Object Detection'],
   'Cloud & DevOps': ['Docker', 'Kubernetes', 'Git', 'GitHub', 'GitHub Actions', 'CI/CD', 'Vercel', 'Render'],
-  'Dev Tools & Geo': ['Postman', 'Jest', 'Cloudinary', 'ImageKit', 'Stripe', 'Leaflet', 'MapLibre GL', 'Turf.js', 'GeoJSON', 'NDVI'],
+  'Dev Tools & Geo': ['Postman', 'Jest', 'Cloudinary', 'ImageKit', 'Stripe', 'Leaflet', 'MapLibre GL', 'Turf.js', 'GeoJSON', 'NDVI Analysis'],
+  'CS Fundamentals': ['Data Structures & Algorithms', 'Object-Oriented Programming (OOP)', 'Operating Systems', 'Computer Networks', 'Database Management Systems (DBMS)', 'System Design'],
 }
 
 export const ALL_CATEGORIES: ToolCategory[] = [
@@ -39,6 +41,7 @@ export const ALL_CATEGORIES: ToolCategory[] = [
   'AI/ML & LLM',
   'Cloud & DevOps',
   'Dev Tools & Geo',
+  'CS Fundamentals',
 ]
 
 // 24 Core Skills actively orbiting on the 3 concentric rings

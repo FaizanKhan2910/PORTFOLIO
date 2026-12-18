@@ -9,7 +9,7 @@ const AUTO_COMMANDS = [
   {
     cmd: 'whoami',
     output: [
-      'faizan-khan — Software Engineer · AI/ML Builder · 3× National Hackathon Winner',
+      'faizan-khan — Software Engineer · AI/ML Builder · 4× Hackathon Podium Finisher',
     ],
   },
   {
@@ -18,7 +18,7 @@ const AUTO_COMMANDS = [
       '{',
       '  "current_role": "Software Developer Intern @ HealthRytix",',
       '  "education": "B.E. Computer Science (AI & ML) @ JSSATE Bengaluru",',
-      '  "track_record": "3× Hackathon Champion (defeated 796+ competitors)",',
+      '  "track_record": "4× Hackathon Podiums (3 Wins, 1 Runner-Up · 1,000+ defeated)",',
       '  "status": "Available for Summer / Fall Internships & Software Roles"',
       '}',
     ],
@@ -26,12 +26,12 @@ const AUTO_COMMANDS = [
   {
     cmd: 'cat stack.txt',
     output: [
-      'languages  → TypeScript · JavaScript · Python · Java · C++ · SQL',
-      'frontend   → React 19 · Next.js 14 · TailwindCSS · Framer Motion · Redux',
-      'backend    → Node.js · Express · FastAPI · REST · WebSockets · Microservices',
-      'ai/ml      → YOLOv8 · Llama-3 · PyTorch · Gemini 2.5 API · Computer Vision',
-      'databases  → MongoDB Atlas · PostgreSQL · Supabase · Redis',
-      'devops     → Docker · Kubernetes · GitHub Actions · CI/CD · Render',
+      'languages  → Java · JavaScript (ES6+) · TypeScript · Python · SQL',
+      'frontend   → React · Next.js · Vite · Redux Toolkit · Tailwind CSS · Framer Motion',
+      'backend    → Node.js · Express.js · FastAPI · REST APIs · JWT · Passport.js · Joi',
+      'ai & llm   → LangChain · LangGraph · MCP · LLM Agents · RAG · Qdrant · Gemini · Groq',
+      'databases  → MongoDB · MongoDB Atlas · PostgreSQL · Supabase · Qdrant',
+      'devops/geo → Docker · Kubernetes · GitHub Actions · Vercel · Render · Leaflet · Turf.js',
     ],
   },
   {

@@ -31,11 +31,11 @@ export interface DsaConfig {
 
 export const DSA_CONFIG: DsaConfig = {
   name: "Faizan Khan",
-  totalSolved: 442,
-  totalSolvedDisplay: "442+",
+  totalSolved: 505,
+  totalSolvedDisplay: "505+",
   eyebrow: "DSA JOURNEY / 001",
   headline: "THE ART OF PROBLEM SOLVING.",
-  subheadline: "442+ problems solved. One problem at a time. Always getting better.",
+  subheadline: "505+ problems solved. One problem at a time. Always getting better.",
   quote: "Every problem is a new perspective. Breaking complex constraints into optimal time and space complexity.",
   platforms: [
     {

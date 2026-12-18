@@ -16,7 +16,7 @@ const space = Space_Grotesk({
 
 export const metadata = {
   title: 'Faizan Khan — Full-Stack Developer',
-  description: '3× National Hackathon Winner. Full-Stack Engineer building AI-powered products.',
+  description: '4× National Hackathon Podium Finisher (3 Wins, 1 Runner-Up). Full-Stack Engineer building AI-powered products.',
   keywords: 'Full-Stack Developer, React, Node.js, AI/ML, Hackathon Winner, JSSATE',
 }
 

@@ -13,13 +13,13 @@ export function getFallbackAnswer(question: string): string {
 
   // Direct greetings
   if (words.length > 0 && words.length <= 3 && words.some((w) => GREETING_WORDS.includes(w))) {
-    return `Greetings! I am ${OWNER}'s official AI assistant. I am grounded directly in his verified resume. You can ask me about his 3 undefeated hackathon championships, featured projects like DENTRA and SigmaGPT, his technical stack, or his Healthrytix internship experience.`
+    return `Greetings! I am ${OWNER}'s official AI assistant. I am grounded directly in his verified resume. You can ask me about his 4× hackathon podium finishes (3 wins, 1 runner-up), featured projects like DENTRA and SigmaGPT, his technical stack, or his Healthrytix internship experience.`
   }
 
   // Exact matches for predefined quick question buttons
   if (q === "about me" || q.includes("who is faizan") || q.includes("introduce yourself")) {
     const entry = KNOWLEDGE_BASE.find((k) => k.id === "about_me")
-    return entry ? entry.text : "Faizan Khan is a pre-final year B.E. CSE (AI & ML) student at JSSATE Bengaluru, Full-Stack Developer, AI/ML Engineer, and 3x Hackathon Champion."
+    return entry ? entry.text : "Faizan Khan is a pre-final year B.E. CSE (AI & ML) student at JSSATE Bengaluru, Full-Stack Developer, AI/ML Engineer, and 4× Hackathon Podium Finisher."
   }
 
   if (q === "projects" || q.includes("what projects") || q.includes("top projects") || q.includes("featured projects")) {
@@ -40,7 +40,7 @@ export function getFallbackAnswer(question: string): string {
 
   if (q === "hackathon wins" || q.includes("hackathons won") || q.includes("hackathon record") || q.includes("hackathons")) {
     const entry = KNOWLEDGE_BASE.find((k) => k.id === "hackathon_wins")
-    return entry ? entry.text : "Faizan holds a 3-0 undefeated hackathon record: 1st Place at JSS Navotthana 2.0 (National, 70+ teams, April 2026), 1st Place at HACKATRONICS 2.0 (53+ teams, Dec 2025), and 1st Place at CODEFORGE 2K25 (53 teams, Feb 2025)."
+    return entry ? entry.text : "Faizan is a 4× Hackathon Podium Finisher (3 Wins, 1 Runner-Up): 1st Place at JSS Navotthana 2.0 (70+ teams), 1st Place at HACKATRONICS 2.0 (53+ teams), 1st Place at CODEFORGE 2K25 (53 teams), and 1st Runner-Up at Quantum Quest 2.0 (100+ teams)."
   }
 
   if (q === "ai/ml experience" || q.includes("ai experience") || q.includes("machine learning experience") || q.includes("ai/ml")) {
@@ -50,7 +50,7 @@ export function getFallbackAnswer(question: string): string {
 
   if (q === "why hire me?" || q === "why hire me" || q.includes("why hire")) {
     const entry = KNOWLEDGE_BASE.find((k) => k.id === "why_hire_me")
-    return entry ? entry.text : "Faizan combines real industry internship experience at Healthrytix, an undefeated 3-0 hackathon championship record, full-stack MERN & Next.js mastery, hands-on AI/ML deployment, and 442+ solved DSA problems."
+    return entry ? entry.text : "Faizan combines real industry internship experience at Healthrytix, 4× hackathon podium finishes (3 wins, 1 runner-up), full-stack MERN & Next.js mastery, hands-on AI/ML deployment, and 505+ solved DSA problems."
   }
 
   // Explicit check for unverified technologies like Redis

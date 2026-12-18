@@ -30,7 +30,7 @@ export default function Loader({ onComplete }) {
     requestAnimationFrame(tick)
   }, [])
 
-  const text = 'FAIZAN KHAN · FULL-STACK DEVELOPER · AI/ML BUILDER · 3× HACKATHON WINNER · '
+  const text = 'FAIZAN KHAN · FULL-STACK DEVELOPER · AI/ML BUILDER · 4× HACKATHON PODIUM FINISHER · '
 
   return (
     <div

@@ -5,10 +5,10 @@ import AboutTerminal from './AboutTerminal'
 import CinematicParticles from './CinematicParticles'
 
 const STATS = [
-  { value: 6, suffix: '+', label: 'Apps Shipped' },
-  { value: 3, suffix: '×', label: 'Hackathon Wins' },
-  { value: 796, suffix: '+', label: 'Students Defeated' },
-  { value: 1224, suffix: '', label: 'LinkedIn Followers' },
+  { value: 9, suffix: '+', label: 'Projects Shipped' },
+  { value: 4, suffix: '×', label: 'Hackathon Podiums' },
+  { value: 1000, suffix: '+', label: 'Students Defeated' },
+  { value: 1660, suffix: '+', label: 'LinkedIn Followers' },
 ]
 
 function Counter({ value, suffix, active }) {
@@ -55,9 +55,9 @@ const BIO_PARAGRAPHS = [
   {
     parts: [
       { text: "A " },
-      { text: "3× Hackathon Champion", color: "#D4847A", bold: true },
-      { text: ", I've secured first-place finishes across national-level and inter-collegiate competitions, competing against " },
-      { text: "796+ participants", color: "#C9A96E", bold: true },
+      { text: "4× Hackathon Podium Finisher", color: "#D4847A", bold: true },
+      { text: ", I've secured 3 first-place wins and 1 runner-up finish across national-level and inter-collegiate competitions, defeating " },
+      { text: "1,000+ participants", color: "#C9A96E", bold: true },
       { text: " across multiple events." },
     ],
   },

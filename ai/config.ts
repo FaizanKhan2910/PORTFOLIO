@@ -9,7 +9,7 @@ export const INTRO_AUDIO_PATH = "/audio/voice/intro.mp3"
 // The thought-bubble invitation hints that cycle above the floating robot
 export const HINTS: string[] = [
   "Ask me about Faizan ⚡",
-  "3 hackathons entered. 3 won 🏆",
+  "4× Hackathon Podiums (3 Wins, 1 Runner-Up) 🏆",
   "Ask about DENTRA & SigmaGPT 🚀",
   "Explore Faizan's tech stack 💻",
   "Hiring? Discover Why Hire Me 💼",
@@ -26,7 +26,7 @@ export const QUICK_QUESTIONS: string[] = [
 ]
 
 export const GREETING =
-  "Hi! I'm Faizan's digital assistant. Faizan is a pre-final year AI & Machine Learning student, Full-Stack Application Developer + AI Engineer, and a 3-time Hackathon winner. He builds AI-powered products, full-stack applications, and innovative solutions designed to create real-world impact.\n\nAsk me anything about his projects, technical stack, or hackathon wins!"
+  "Hi! I'm Faizan's digital assistant. Faizan is a pre-final year AI & Machine Learning student, Full-Stack Application Developer + AI Engineer, and a 4× Hackathon Podium Finisher (3 Wins, 1 Runner-Up). He builds AI-powered products, full-stack applications, and innovative solutions designed to create real-world impact.\n\nAsk me anything about his projects, technical stack, or hackathon wins!"
 
 export const LIMITS = {
   maxInputChars: 400,

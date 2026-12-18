@@ -13,7 +13,7 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
   const isPlayingRef = useRef(false)
 
   const [winsCount, setWinsCount] = useState(0)
-  const [lossesCount, setLossesCount] = useState(0)
+  const [runnerUpCount, setRunnerUpCount] = useState(0)
   const [competitorsCount, setCompetitorsCount] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isBusy, setIsBusy] = useState(false)
@@ -74,7 +74,7 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
     setIsPlaying(false)
     setIsBusy(true)
     setWinsCount(0)
-    setLossesCount(0)
+    setRunnerUpCount(0)
     setCompetitorsCount(0)
 
     // Force reflow
@@ -99,15 +99,16 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
       at(1550, () => burst(W * 0.2, H * 0.74 - 90, 28))
       at(1650, () => burst(wide, H * 0.74 - 130, 46))
       at(1750, () => burst(W * 0.8, H * 0.74 - 90, 28))
-      at(2300, () => burst(W * 0.3, 230, 22))
-      at(2650, () => burst(W * 0.7, 330, 22))
-      at(3000, () => burst(W * 0.3, 460, 22))
-      at(3300, () => burst(wide, H - 110, 60))
+      at(2300, () => burst(W * 0.3, 180, 22))
+      at(2600, () => burst(W * 0.7, 260, 22))
+      at(2900, () => burst(W * 0.3, 350, 22))
+      at(3200, () => burst(W * 0.7, 450, 24))
+      at(3450, () => burst(wide, H - 110, 60))
 
       // Stats Count up
-      countUp(setWinsCount, 3, 3500)
-      countUp(setLossesCount, 0, 3500)
-      countUp(setCompetitorsCount, 796, 3500)
+      countUp(setWinsCount, 3, 3600)
+      countUp(setRunnerUpCount, 1, 3600)
+      countUp(setCompetitorsCount, 1000, 3600)
 
       at(4800, () => {
         setIsBusy(false)
@@ -536,21 +537,33 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
           color: var(--peach);
           letter-spacing: .04em;
         }
-        .hk-stage .c1 { top: 118px; left: 22px; --r: -3deg; }
-        .hk-stage .c2 { top: 248px; right: 14px; --r: 3.5deg; width: 272px; }
-        .hk-stage .c3 { top: 378px; left: 20px; --r: -1.5deg; width: 258px; }
+        .hk-stage .c1 { top: 86px; left: 16px; --r: -3deg; }
+        .hk-stage .c2 { top: 186px; right: 14px; --r: 3.5deg; width: 268px; }
+        .hk-stage .c3 { top: 294px; left: 16px; --r: -1.5deg; width: 256px; }
+        .hk-stage .c4 {
+          top: 398px;
+          right: 14px;
+          --r: 2.5deg;
+          width: 272px;
+          border-color: rgba(203, 213, 225, 0.65);
+          box-shadow: 0 14px 36px rgba(0, 0, 0, .65), 0 0 22px rgba(203, 213, 225, .14);
+        }
+        .hk-stage .c4 .tag {
+          color: #e2e8f0;
+        }
 
         .hk-stage .title {
           position: absolute;
-          left: 0;
-          right: 0;
-          bottom: 92px;
+          left: 12px;
+          right: 12px;
+          bottom: 82px;
           margin: 0;
           text-align: center;
           z-index: 3;
-          font-size: 27px;
+          font-size: 22px;
+          line-height: 1.28;
           font-weight: 700;
-          letter-spacing: .3em;
+          letter-spacing: .22em;
           color: var(--gold-soft);
           opacity: 0;
           text-shadow: 0 0 22px rgba(232, 185, 79, .55);
@@ -559,13 +572,13 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
           position: absolute;
           left: 0;
           right: 0;
-          bottom: 50px;
+          bottom: 44px;
           margin: 0;
           text-align: center;
           z-index: 3;
-          font-size: 14px;
+          font-size: 12.5px;
           font-weight: 700;
-          letter-spacing: .18em;
+          letter-spacing: .14em;
           color: #d6d3cc;
           opacity: 0;
           white-space: nowrap;
@@ -595,8 +608,9 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
         .hk-stage.play .c1 { animation: hk-drop .9s 1.5s cubic-bezier(.2,1.1,.4,1) forwards, hk-bob 5s 2.5s ease-in-out infinite alternate; }
         .hk-stage.play .c2 { animation: hk-drop .9s 1.85s cubic-bezier(.2,1.1,.4,1) forwards, hk-bob 6s 2.8s ease-in-out infinite alternate-reverse; }
         .hk-stage.play .c3 { animation: hk-drop .9s 2.2s cubic-bezier(.2,1.1,.4,1) forwards, hk-bob 5.5s 3.1s ease-in-out infinite alternate; }
-        .hk-stage.play .title { animation: hk-title 1.3s 2.9s cubic-bezier(.2,.8,.2,1) forwards; }
-        .hk-stage.play .stats { animation: hk-fade 1s 3.4s ease forwards; }
+        .hk-stage.play .c4 { animation: hk-drop .9s 2.55s cubic-bezier(.2,1.1,.4,1) forwards, hk-bob 5.8s 3.45s ease-in-out infinite alternate-reverse; }
+        .hk-stage.play .title { animation: hk-title 1.3s 3.0s cubic-bezier(.2,.8,.2,1) forwards; }
+        .hk-stage.play .stats { animation: hk-fade 1s 3.5s ease forwards; }
 
         @keyframes hk-cone { from { opacity: 0; transform: scaleY(.2); } to { opacity: 1; transform: scaleY(1); } }
         @keyframes hk-fade { to { opacity: 1; } }
@@ -611,11 +625,12 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
           .hk-stage.play *, .hk-stage.play { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
         }
         @media (max-width: 380px) {
-          .hk-stage .title { font-size: 22px; }
-          .hk-stage .stats { font-size: 11.5px; }
+          .hk-stage .title { font-size: 18px; letter-spacing: .16em; }
+          .hk-stage .stats { font-size: 10.5px; letter-spacing: .1em; }
           .hk-stage .card { width: 236px; }
-          .hk-stage .c2 { width: 246px; }
+          .hk-stage .c2 { width: 244px; }
           .hk-stage .c3 { width: 232px; }
+          .hk-stage .c4 { width: 246px; }
         }
           `,
         }}
@@ -657,6 +672,13 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
           <div className="tag"><span>🏆</span>1ST PLACE</div>
           <h3>CodeForge 2K25</h3>
           <p>53 Teams · 8h</p>
+        </article>
+
+        {/* 2nd Place Banner */}
+        <article className="card c4">
+          <div className="tag"><span>🥈</span>2ND PLACE · 1ST RUNNER-UP</div>
+          <h3>Quantum Quest 2.0</h3>
+          <p>100+ Teams · 24h</p>
         </article>
 
         {/* Tiered Podium */}
@@ -786,13 +808,13 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
         </div>
 
         {/* Title & Animated Counters */}
-        <h2 className="title">3× HACKATHON CHAMPION</h2>
+        <h2 className="title">4× HACKATHON<br />PODIUM FINISHER</h2>
         <p className="stats">
           <b>{winsCount}</b> WINS
           <em>•</em>
-          <b>{lossesCount}</b> LOSSES
+          <b>{runnerUpCount}</b> RUNNER-UP
           <em>•</em>
-          <span><b>{competitorsCount}</b>+ COMPETITORS</span>
+          <span><b>{competitorsCount}</b>+ DEFEATED</span>
         </p>
       </main>
     </div>

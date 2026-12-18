@@ -21,15 +21,15 @@ export const KNOWLEDGE_BASE: KnowledgeEntry[] = [
 He is a **Full-Stack Application Developer + AI Engineer** with hands-on industry experience building scalable web applications and AI systems across healthcare, fintech, and developer tooling domains.
 
 🏆 **Achievements:**
-• 3× Hackathon Champion with an undefeated 3-0 record (796+ students defeated)
-• 442+ DSA problems solved on LeetCode & GeeksforGeeks
+• 4× Hackathon Podium Finisher (3 First-Place Wins, 1 Runner-Up; 1,000+ students defeated)
+• 505+ DSA problems solved on LeetCode & GeeksforGeeks
 
 📬 **Contact & Profiles:**
 • Phone: 6307672466
 • Email: fk6307672466@email.com
 • LinkedIn: linkedin.com/in/faizan-khan-57092832a
 • GitHub: github.com/FaizanKhan2910`,
-    short: "Faizan Khan is a pre-final year B.E. CSE (AI & ML) student at JSSATE Bengaluru, Full-Stack Application Developer + AI Engineer, with industry internship experience and an undefeated 3-0 Hackathon Champion record.",
+    short: "Faizan Khan is a pre-final year B.E. CSE (AI & ML) student at JSSATE Bengaluru, Full-Stack Application Developer + AI Engineer, with industry internship experience and 4× Hackathon Podium Finishes (3 Wins, 1 Runner-Up).",
   },
 
   // ── PRONUNCIATION ──────────────────────────────────────────────────────────
@@ -137,14 +137,18 @@ He is a **Full-Stack Application Developer + AI Engineer** with hands-on industr
   {
     id: "technical_skills",
     title: "Technical Skills",
-    keywords: ["stack", "technology", "technologies", "tools", "language", "languages", "frontend", "backend", "database", "devops"],
+    keywords: ["stack", "technology", "technologies", "tools", "language", "languages", "frontend", "backend", "database", "devops", "geospatial", "cs fundamentals"],
     text: `Faizan's verified technical skills from his resume:
-- Languages: JavaScript, Java, Python, TypeScript
-- Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3
-- Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest
-- Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase
-- DevOps: Docker, Git, GitHub Actions, CI/CD, Kubernetes`,
-    short: "Faizan's verified stack: JavaScript/TypeScript/Python/Java, React 19/Next.js/Vite (frontend), Node.js/Express.js/FastAPI (backend), MongoDB/PostgreSQL/Supabase (databases), Docker/GitHub Actions/Kubernetes (DevOps).",
+- Languages: Java, JavaScript (ES6+), TypeScript, Python, SQL
+- Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture
+- Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization
+- Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant
+- AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision
+- Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render
+- Developer Tools: Postman, Jest, Cloudinary, ImageKit, Stripe
+- Geospatial: Leaflet, MapLibre GL, Turf.js, GeoJSON, NDVI Analysis
+- CS Fundamentals: Data Structures & Algorithms, Object-Oriented Programming (OOP), Operating Systems, Computer Networks, Database Management Systems (DBMS), System Design`,
+    short: "Faizan's verified stack: Java/JS/TS/Python/SQL, React/Next.js/Vite/Framer Motion (frontend), Node.js/Express.js/FastAPI/JWT/Passport.js/Joi (backend), MongoDB/PostgreSQL/Supabase/Qdrant (databases), LangChain/LangGraph/MCP/RAG/Gemini/Groq (AI & LLM), Docker/Kubernetes/CI/CD/Vercel/Render (DevOps), Leaflet/MapLibre GL/Turf.js (Geospatial), and CS Fundamentals.",
   },
 
   // ── AI / ML EXPERIENCE ───────────────────────────────────────────────────
@@ -165,14 +169,15 @@ He is a **Full-Stack Application Developer + AI Engineer** with hands-on industr
   {
     id: "hackathon_wins",
     title: "Hackathon Record",
-    keywords: ["hackathon", "hackathons", "win", "wins", "won", "winner", "record", "losses", "competition", "competitions", "awards", "first", "1st", "navotthana", "hackatronics", "codeforge"],
+    keywords: ["hackathon", "hackathons", "win", "wins", "won", "winner", "record", "losses", "competition", "competitions", "awards", "first", "1st", "runner-up", "quantum", "navotthana", "hackatronics", "codeforge"],
     text: `Faizan's hackathon record (verified from resume):
-- 3× Hackathon Champion – 1st Place across National & Inter-Collegiate Competitions (2025–2026)
+- 4× Hackathon Podium Finisher – 3 First-Place Wins and 1 Runner-Up across National & Inter-Collegiate Competitions (2025–2026)
 - JSS Navotthana 2.0 – 1st Place among 70+ Teams — 24-Hour National Hackathon (April 2026). Built DENTRA (AI dental diagnostics).
 - HACKATRONICS 2.0 – 1st Place among 53+ Teams — 24-Hour Inter-Collegiate Hackathon (December 2025).
 - CODEFORGE 2K25 – 1st Place among 53 Teams — 8-Hour Inter-Collegiate Hackathon (February 2025).
-Total: 3 entered, 3 won, 0 losses, 796+ students defeated.`,
-    short: "Faizan is a 3× Hackathon Champion: 1st at JSS Navotthana 2.0 (70+ teams, national, April 2026), 1st at HACKATRONICS 2.0 (53+ teams, Dec 2025), 1st at CODEFORGE 2K25 (53 teams, Feb 2025) — 3 entered, 3 won, 0 losses.",
+- Quantum Quest 2.0 – 2nd Place (1st Runner-Up) among 100+ Teams.
+Total: 4 podium finishes (3 wins, 1 runner-up), 1,000+ students defeated.`,
+    short: "Faizan is a 4× Hackathon Podium Finisher (3 Wins, 1 Runner-Up): 1st at JSS Navotthana 2.0 (70+ teams), 1st at HACKATRONICS 2.0 (53+ teams), 1st at CODEFORGE 2K25 (53 teams), and 1st Runner-Up at Quantum Quest 2.0 (100+ teams).",
   },
 
   // ── DSA ──────────────────────────────────────────────────────────────────
@@ -180,8 +185,8 @@ Total: 3 entered, 3 won, 0 losses, 796+ students defeated.`,
     id: "dsa",
     title: "DSA & Problem Solving",
     keywords: ["dsa", "leetcode", "geeksforgeeks", "gfg", "problem", "solving", "algorithms", "data structures", "competitive", "coding"],
-    text: `Faizan has solved 442+ DSA problems across LeetCode and GeeksforGeeks (as of 2026). He has strong algorithmic fundamentals in dynamic programming, graph theory, trees, and optimal data structure design.`,
-    short: "Faizan has solved 442+ DSA problems on LeetCode and GeeksforGeeks, with strong fundamentals in dynamic programming, graphs, and data structures.",
+    text: `Faizan has solved 505+ DSA problems across LeetCode and GeeksforGeeks (as of 2026). He has strong algorithmic fundamentals in dynamic programming, graph theory, trees, and optimal data structure design.`,
+    short: "Faizan has solved 505+ DSA problems on LeetCode and GeeksforGeeks, with strong fundamentals in dynamic programming, graphs, and data structures.",
   },
 
   // ── CONTACT ──────────────────────────────────────────────────────────────
@@ -204,12 +209,12 @@ Total: 3 entered, 3 won, 0 losses, 796+ students defeated.`,
     keywords: ["why", "hire", "recruiter", "intern", "internship", "strengths", "value", "fit", "candidate", "job", "standout", "unique", "best"],
     text: `Why hire Faizan Khan:
 1. Real Industry Experience: Interned at Healthrytix Healthtech Solutions (2026) — built production systems used in real-world healthcare contexts.
-2. Proven Execution Under Pressure: 3× National & Inter-Collegiate Hackathon Champion — 3 entered, 3 won, 0 losses, defeating 796+ students.
+2. Proven Execution Under Pressure: 4× National & Inter-Collegiate Hackathon Podium Finisher — 3 First-Place Wins & 1 Runner-Up, defeating 1,000+ students.
 3. Full-Stack Depth: Proficient across the complete MERN stack, Next.js, FastAPI, PostgreSQL, Docker, Kubernetes, and CI/CD.
 4. Applied AI/ML: Hands-on with YOLOv8, Llama-3, Gemini 2.5 Flash, FastAPI AI backends, and voice AI workflows.
-5. Strong Fundamentals: 442+ DSA problems solved on LeetCode and GeeksforGeeks.
+5. Strong Fundamentals: 505+ DSA problems solved on LeetCode and GeeksforGeeks.
 6. Ships Production-Grade Code: All projects are live, deployed, and functional — not just tutorials.`,
-    short: "Faizan brings real industry internship experience (Healthrytix), a 3-0 hackathon record, full MERN/Next.js/FastAPI stack depth, applied AI/ML (YOLOv8, Gemini, Llama-3), 442+ DSA problems, and a track record of shipping production-grade applications.",
+    short: "Faizan brings real industry internship experience (Healthrytix), 4× hackathon podium finishes (3 wins, 1 runner-up), full MERN/Next.js/FastAPI stack depth, applied AI/ML (YOLOv8, Gemini, Llama-3), 505+ DSA problems, and a track record of shipping production-grade applications.",
   },
 ]
 

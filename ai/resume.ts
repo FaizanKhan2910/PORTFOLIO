@@ -16,6 +16,8 @@ export type SkillCategory =
   | "devops"
   | "ai_ml"
   | "tool"
+  | "geospatial"
+  | "cs_fundamentals"
 
 export interface Skill {
   /** Canonical display name */
@@ -46,55 +48,88 @@ export const SKILLS: Skill[] = [
   { name: "JavaScript", category: "language", aliases: ["javascript", "js"], evidence: "Languages: JavaScript, Java, Python, TypeScript", usedIn: ["dentra", "sigmagpt", "airbnb", "nexus_auth", "stock_platform"] },
   { name: "TypeScript", category: "language", aliases: ["typescript", "ts"], evidence: "Languages: JavaScript, Java, Python, TypeScript", usedIn: ["airbnb", "sigmagpt"] },
   { name: "Python", category: "language", aliases: ["python", "py"], evidence: "Languages: JavaScript, Java, Python, TypeScript", usedIn: ["ai_code_analyzer", "nexus_auth"] },
-  { name: "Java", category: "language", aliases: ["java"], evidence: "Languages: JavaScript, Java, Python, TypeScript", usedIn: [] },
+  { name: "Java", category: "language", aliases: ["java"], evidence: "Languages: Java, JavaScript (ES6+), TypeScript, Python, SQL", usedIn: [] },
+  { name: "SQL", category: "language", aliases: ["sql"], evidence: "Languages: Java, JavaScript (ES6+), TypeScript, Python, SQL", usedIn: ["green_density"] },
 
   // Frontend
-  { name: "React 19", category: "frontend", aliases: ["react", "react 19", "react19", "reactjs", "react.js"], evidence: "Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3", usedIn: ["dentra", "sigmagpt", "airbnb", "nexus_auth", "stock_platform", "ai_code_analyzer"] },
-  { name: "Next.js", category: "frontend", aliases: ["next", "nextjs", "next.js"], evidence: "Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3", usedIn: ["green_density"] },
-  { name: "Vite", category: "frontend", aliases: ["vite"], evidence: "Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3", usedIn: [] },
-  { name: "Redux Toolkit", category: "frontend", aliases: ["redux", "redux toolkit", "rtk"], evidence: "Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3", usedIn: [] },
-  { name: "TailwindCSS", category: "frontend", aliases: ["tailwind", "tailwindcss", "tailwind css"], evidence: "Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3", usedIn: [] },
-  { name: "Bootstrap", category: "frontend", aliases: ["bootstrap"], evidence: "Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3", usedIn: [] },
-  { name: "HTML5", category: "frontend", aliases: ["html", "html5"], evidence: "Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3", usedIn: [] },
-  { name: "CSS3", category: "frontend", aliases: ["css", "css3"], evidence: "Frontend: React 19, Vite, Next.js, Redux Toolkit, TailwindCSS, Bootstrap, HTML5, CSS3", usedIn: [] },
+  { name: "React 19", category: "frontend", aliases: ["react", "react 19", "react19", "reactjs", "react.js"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: ["dentra", "sigmagpt", "airbnb", "nexus_auth", "stock_platform", "ai_code_analyzer"] },
+  { name: "Next.js", category: "frontend", aliases: ["next", "nextjs", "next.js"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: ["green_density"] },
+  { name: "Vite", category: "frontend", aliases: ["vite"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
+  { name: "Redux Toolkit", category: "frontend", aliases: ["redux", "redux toolkit", "rtk"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
+  { name: "TailwindCSS", category: "frontend", aliases: ["tailwind", "tailwindcss", "tailwind css"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
+  { name: "Bootstrap", category: "frontend", aliases: ["bootstrap"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
+  { name: "HTML5", category: "frontend", aliases: ["html", "html5"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
+  { name: "CSS3", category: "frontend", aliases: ["css", "css3"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
+  { name: "Framer Motion", category: "frontend", aliases: ["framer motion", "framer-motion"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
+  { name: "Responsive Design", category: "frontend", aliases: ["responsive design", "responsive"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
+  { name: "Component Architecture", category: "frontend", aliases: ["component architecture"], evidence: "Frontend: React, Next.js, Vite, Redux Toolkit, Tailwind CSS, Bootstrap, HTML5, CSS3, Framer Motion, Responsive Design, Component Architecture", usedIn: [] },
 
   // Backend
-  { name: "Node.js", category: "backend", aliases: ["node", "nodejs", "node.js"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: ["dentra", "sigmagpt", "airbnb", "nexus_auth", "stock_platform"] },
-  { name: "Express.js", category: "backend", aliases: ["express", "expressjs", "express.js"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: ["dentra", "sigmagpt", "airbnb", "stock_platform"] },
-  { name: "FastAPI", category: "backend", aliases: ["fastapi", "fast api"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: ["ai_code_analyzer", "green_density"] },
-  { name: "REST APIs", category: "backend", aliases: ["rest", "rest api", "restful", "rest apis"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: [] },
-  { name: "WebSockets", category: "backend", aliases: ["websocket", "websockets"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: [] },
-  { name: "JWT", category: "backend", aliases: ["jwt", "json web token"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: ["sigmagpt", "airbnb"] },
-  { name: "Bcrypt", category: "backend", aliases: ["bcrypt", "bcryptjs"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: ["sigmagpt"] },
-  { name: "Jest", category: "tool", aliases: ["jest"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: [] },
-  { name: "Postman", category: "tool", aliases: ["postman"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, WebSockets, JWT, Bcrypt, Postman, Jest", usedIn: [] },
+  { name: "Node.js", category: "backend", aliases: ["node", "nodejs", "node.js"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: ["dentra", "sigmagpt", "airbnb", "nexus_auth", "stock_platform"] },
+  { name: "Express.js", category: "backend", aliases: ["express", "expressjs", "express.js"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: ["dentra", "sigmagpt", "airbnb", "stock_platform"] },
+  { name: "FastAPI", category: "backend", aliases: ["fastapi", "fast api"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: ["ai_code_analyzer", "green_density"] },
+  { name: "REST APIs", category: "backend", aliases: ["rest", "rest api", "restful", "rest apis"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: [] },
+  { name: "WebSockets", category: "backend", aliases: ["websocket", "websockets"], evidence: "Backend & APIs: WebSockets", usedIn: [] },
+  { name: "JWT", category: "backend", aliases: ["jwt", "json web token"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: ["sigmagpt", "airbnb"] },
+  { name: "Bcrypt", category: "backend", aliases: ["bcrypt", "bcryptjs"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: ["sigmagpt"] },
+  { name: "Joi", category: "backend", aliases: ["joi"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: [] },
+  { name: "Middleware", category: "backend", aliases: ["middleware"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: [] },
+  { name: "Authentication & Authorization", category: "backend", aliases: ["authentication", "authorization", "auth", "authentication & authorization"], evidence: "Backend & APIs: Node.js, Express.js, FastAPI, REST APIs, JWT, Passport.js, Bcrypt, Joi, Middleware, Authentication & Authorization", usedIn: ["sigmagpt", "airbnb"] },
+  { name: "Jest", category: "tool", aliases: ["jest"], evidence: "Developer Tools: Postman, Jest, Cloudinary, ImageKit, Stripe", usedIn: [] },
+  { name: "Postman", category: "tool", aliases: ["postman"], evidence: "Developer Tools: Postman, Jest, Cloudinary, ImageKit, Stripe", usedIn: [] },
 
   // Databases
-  { name: "MongoDB", category: "database", aliases: ["mongodb", "mongo"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase", usedIn: ["dentra", "sigmagpt", "airbnb", "stock_platform"] },
-  { name: "MongoDB Atlas", category: "database", aliases: ["mongodb atlas", "mongo atlas", "atlas"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase", usedIn: ["airbnb", "stock_platform"] },
-  { name: "PostgreSQL", category: "database", aliases: ["postgresql", "postgres", "pg"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase", usedIn: ["green_density"] },
-  { name: "Supabase", category: "database", aliases: ["supabase"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase", usedIn: [] },
+  { name: "MongoDB", category: "database", aliases: ["mongodb", "mongo"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: ["dentra", "sigmagpt", "airbnb", "stock_platform"] },
+  { name: "MongoDB Atlas", category: "database", aliases: ["mongodb atlas", "mongo atlas", "atlas"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: ["airbnb", "stock_platform"] },
+  { name: "PostgreSQL", category: "database", aliases: ["postgresql", "postgres", "pg"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: ["green_density"] },
+  { name: "Supabase", category: "database", aliases: ["supabase"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: [] },
+  { name: "Qdrant", category: "database", aliases: ["qdrant"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: [] },
 
   // DevOps
-  { name: "Docker", category: "devops", aliases: ["docker"], evidence: "DevOps: Docker, Git, GitHub Actions, CI/CD, Kubernetes", usedIn: ["green_density"] },
-  { name: "Git", category: "devops", aliases: ["git"], evidence: "DevOps: Docker, Git, GitHub Actions, CI/CD, Kubernetes", usedIn: [] },
-  { name: "GitHub Actions", category: "devops", aliases: ["github actions", "github action", "gha"], evidence: "DevOps: Docker, Git, GitHub Actions, CI/CD, Kubernetes", usedIn: [] },
-  { name: "CI/CD", category: "devops", aliases: ["ci/cd", "cicd", "ci cd", "continuous integration", "continuous delivery"], evidence: "DevOps: Docker, Git, GitHub Actions, CI/CD, Kubernetes", usedIn: [] },
-  { name: "Kubernetes", category: "devops", aliases: ["kubernetes", "k8s"], evidence: "DevOps: Docker, Git, GitHub Actions, CI/CD, Kubernetes", usedIn: [] },
+  { name: "Docker", category: "devops", aliases: ["docker"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: ["green_density"] },
+  { name: "Git", category: "devops", aliases: ["git"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: [] },
+  { name: "GitHub", category: "devops", aliases: ["github"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: [] },
+  { name: "GitHub Actions", category: "devops", aliases: ["github actions", "github action", "gha"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: [] },
+  { name: "CI/CD", category: "devops", aliases: ["ci/cd", "cicd", "ci cd", "continuous integration", "continuous delivery"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: [] },
+  { name: "Kubernetes", category: "devops", aliases: ["kubernetes", "k8s"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: [] },
+  { name: "Vercel", category: "devops", aliases: ["vercel"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: [] },
+  { name: "Render", category: "devops", aliases: ["render"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: ["sigmagpt"] },
 
-  // AI / ML
+  // AI / ML & LLM Technologies
+  { name: "LLM Integration", category: "ai_ml", aliases: ["llm integration", "llm"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["dentra", "sigmagpt"] },
+  { name: "LangChain", category: "ai_ml", aliases: ["langchain", "lang chain"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "LangGraph", category: "ai_ml", aliases: ["langgraph", "lang graph"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "MCP", category: "ai_ml", aliases: ["mcp", "model context protocol"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "LLM Agents", category: "ai_ml", aliases: ["llm agents", "ai agents", "agents"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "Function Calling", category: "ai_ml", aliases: ["function calling", "tool calling"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "Embeddings", category: "ai_ml", aliases: ["embeddings", "embedding", "bge embeddings"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "RAG", category: "ai_ml", aliases: ["rag", "retrieval augmented generation", "retrieval-augmented generation"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "Vector Search", category: "ai_ml", aliases: ["vector search", "semantic search"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "Prompt Engineering", category: "ai_ml", aliases: ["prompt engineering"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "Groq API", category: "ai_ml", aliases: ["groq", "groq api"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "Computer Vision", category: "ai_ml", aliases: ["computer vision", "cv"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["dentra"] },
   { name: "YOLOv8", category: "ai_ml", aliases: ["yolo", "yolov8", "yolo v8"], evidence: "Computer Vision: YOLOv8 for dental issue detection in DENTRA.", usedIn: ["dentra"] },
   { name: "Llama-3", category: "ai_ml", aliases: ["llama", "llama3", "llama-3", "llama 3"], evidence: "LLM Integration: Llama-3 for clinical reasoning in DENTRA.", usedIn: ["dentra"] },
-  { name: "Gemini 2.5 Flash", category: "ai_ml", aliases: ["gemini", "gemini flash", "gemini 2.5", "gemini 2.5 flash"], evidence: "Gemini 2.5 Flash in SigmaGPT.", usedIn: ["sigmagpt"] },
+  { name: "Gemini 2.5 Flash", category: "ai_ml", aliases: ["gemini", "gemini api", "gemini flash", "gemini 2.5", "gemini 2.5 flash"], evidence: "Gemini API / Gemini 2.5 Flash in SigmaGPT.", usedIn: ["sigmagpt"] },
 
-  // Tools / Libraries used in projects (not in explicit skills section but in project evidence)
-  { name: "Cloudinary", category: "tool", aliases: ["cloudinary"], evidence: "Airbnb Clone: Multer + Cloudinary (image uploads)", usedIn: ["airbnb"] },
-  { name: "Passport.js", category: "tool", aliases: ["passport", "passportjs", "passport.js"], evidence: "Airbnb Clone: Authentication uses Passport.js with 7-day session persistence", usedIn: ["airbnb"] },
-  { name: "MapLibre GL", category: "tool", aliases: ["maplibre", "maplibre gl", "maplibre-gl"], evidence: "Airbnb Clone: MapLibre GL (GeoJSON/GeoPoint real-time map discovery)", usedIn: ["airbnb"] },
-  { name: "Leaflet", category: "tool", aliases: ["leaflet", "leafletjs"], evidence: "Green Density: Built with Next.js, React, Leaflet, and Turf.js", usedIn: ["green_density"] },
-  { name: "Turf.js", category: "tool", aliases: ["turf", "turfjs", "turf.js"], evidence: "Green Density: Built with Next.js, React, Leaflet, and Turf.js", usedIn: ["green_density"] },
-  { name: "Stripe", category: "tool", aliases: ["stripe"], evidence: "SigmaGPT: Stripe payment integration supporting 50+ monthly transactions", usedIn: ["sigmagpt"] },
-  { name: "ImageKit", category: "tool", aliases: ["imagekit", "imagekit cdn"], evidence: "SigmaGPT: ImageKit CDN integration that reduced load time by 45%", usedIn: ["sigmagpt"] },
+  // Geospatial & Developer Tools
+  { name: "Cloudinary", category: "tool", aliases: ["cloudinary"], evidence: "Developer Tools: Postman, Jest, Cloudinary, ImageKit, Stripe", usedIn: ["airbnb"] },
+  { name: "Passport.js", category: "tool", aliases: ["passport", "passportjs", "passport.js"], evidence: "Backend & APIs: Passport.js", usedIn: ["airbnb"] },
+  { name: "MapLibre GL", category: "geospatial", aliases: ["maplibre", "maplibre gl", "maplibre-gl"], evidence: "Geospatial: Leaflet, MapLibre GL, Turf.js, GeoJSON, NDVI Analysis", usedIn: ["airbnb"] },
+  { name: "Leaflet", category: "geospatial", aliases: ["leaflet", "leafletjs"], evidence: "Geospatial: Leaflet, MapLibre GL, Turf.js, GeoJSON, NDVI Analysis", usedIn: ["green_density"] },
+  { name: "Turf.js", category: "geospatial", aliases: ["turf", "turfjs", "turf.js"], evidence: "Geospatial: Leaflet, MapLibre GL, Turf.js, GeoJSON, NDVI Analysis", usedIn: ["green_density"] },
+  { name: "GeoJSON", category: "geospatial", aliases: ["geojson"], evidence: "Geospatial: Leaflet, MapLibre GL, Turf.js, GeoJSON, NDVI Analysis", usedIn: ["airbnb", "green_density"] },
+  { name: "NDVI Analysis", category: "geospatial", aliases: ["ndvi", "ndvi analysis"], evidence: "Geospatial: Leaflet, MapLibre GL, Turf.js, GeoJSON, NDVI Analysis", usedIn: ["green_density"] },
+  { name: "Stripe", category: "tool", aliases: ["stripe"], evidence: "Developer Tools: Postman, Jest, Cloudinary, ImageKit, Stripe", usedIn: ["sigmagpt"] },
+  { name: "ImageKit", category: "tool", aliases: ["imagekit", "imagekit cdn"], evidence: "Developer Tools: Postman, Jest, Cloudinary, ImageKit, Stripe", usedIn: ["sigmagpt"] },
+
+  // CS Fundamentals
+  { name: "Data Structures & Algorithms", category: "cs_fundamentals", aliases: ["dsa", "data structures", "algorithms", "data structures & algorithms"], evidence: "CS Fundamentals: Data Structures & Algorithms, Object-Oriented Programming (OOP), Operating Systems, Computer Networks, Database Management Systems (DBMS), System Design", usedIn: [] },
+  { name: "Object-Oriented Programming (OOP)", category: "cs_fundamentals", aliases: ["oop", "object-oriented programming", "object oriented programming"], evidence: "CS Fundamentals: Data Structures & Algorithms, Object-Oriented Programming (OOP), Operating Systems, Computer Networks, Database Management Systems (DBMS), System Design", usedIn: [] },
+  { name: "Operating Systems", category: "cs_fundamentals", aliases: ["operating systems", "os"], evidence: "CS Fundamentals: Data Structures & Algorithms, Object-Oriented Programming (OOP), Operating Systems, Computer Networks, Database Management Systems (DBMS), System Design", usedIn: [] },
+  { name: "Computer Networks", category: "cs_fundamentals", aliases: ["computer networks", "networking", "cn"], evidence: "CS Fundamentals: Data Structures & Algorithms, Object-Oriented Programming (OOP), Operating Systems, Computer Networks, Database Management Systems (DBMS), System Design", usedIn: [] },
+  { name: "Database Management Systems (DBMS)", category: "cs_fundamentals", aliases: ["dbms", "database management systems"], evidence: "CS Fundamentals: Data Structures & Algorithms, Object-Oriented Programming (OOP), Operating Systems, Computer Networks, Database Management Systems (DBMS), System Design", usedIn: [] },
+  { name: "System Design", category: "cs_fundamentals", aliases: ["system design"], evidence: "CS Fundamentals: Data Structures & Algorithms, Object-Oriented Programming (OOP), Operating Systems, Computer Networks, Database Management Systems (DBMS), System Design", usedIn: [] },
 ]
 
 // ─── PROJECT REGISTRY ────────────────────────────────────────────────────────
