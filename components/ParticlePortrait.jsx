@@ -83,7 +83,7 @@ function boostContrast(ctx, w, h) {
   ctx.putImageData(sharp, 0, 0)
 }
 
-export default function ParticlePortrait({ isLoaded = true }) {
+export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = false }) {
   const containerRef = useRef(null)
   const canvasRef = useRef(null)
   const dotRef = useRef(null)
@@ -788,10 +788,12 @@ export default function ParticlePortrait({ isLoaded = true }) {
       }
 
       let introP = 1.0
-      if (st.isLoaded && st.introStartTime > 0) {
-        introP = Math.min(1.0, (now - st.introStartTime) / 1000 / CONFIG.INTRO_DURATION)
-      } else if (!st.isLoaded) {
-        introP = 0.0
+      if (!skipIntroAssembly) {
+        if (st.isLoaded && st.introStartTime > 0) {
+          introP = Math.min(1.0, (now - st.introStartTime) / 1000 / CONFIG.INTRO_DURATION)
+        } else if (!st.isLoaded) {
+          introP = 0.0
+        }
       }
 
       // Auto-sweep across face on initial load

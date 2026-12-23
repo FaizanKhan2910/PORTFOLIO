@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import Cursor from '@/components/Cursor'
 import Loader from '@/components/Loader'
@@ -17,6 +17,10 @@ const ParticlePortrait = dynamic(() => import('@/components/ParticlePortrait'), 
 
 export default function Home() {
   const [loaded, setLoaded] = useState(false)
+  const [introVisible, setIntroVisible] = useState(true)
+
+  const handleRevealStart = useCallback(() => setLoaded(true), [])
+  const handleIntroComplete = useCallback(() => setIntroVisible(false), [])
 
   useEffect(() => {
     if (loaded) {
@@ -35,14 +39,19 @@ export default function Home() {
   return (
     <>
       <Cursor />
-      {!loaded && <Loader onComplete={() => setLoaded(true)} />}
+      {introVisible && (
+        <Loader
+          onRevealStart={handleRevealStart}
+          onComplete={handleIntroComplete}
+        />
+      )}
       <div style={{
         opacity: loaded ? 1 : 0,
-        transition: 'opacity 0.8s ease',
+        transition: 'opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1)',
         pointerEvents: loaded ? 'all' : 'none'
       }}>
         <Navbar />
-        <ParticlePortrait isLoaded={loaded} />
+        <ParticlePortrait isLoaded={loaded} skipIntroAssembly={true} />
         <Hero isLoaded={loaded} />
         <About />
         <Work />

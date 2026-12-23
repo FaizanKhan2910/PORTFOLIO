@@ -7,6 +7,7 @@ class SoundEngine {
   private compressor: DynamicsCompressorNode | null = null
   private isMuted: boolean = false
   private hasUnlocked: boolean = false
+  private introGain: GainNode | null = null
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -42,6 +43,11 @@ class SoundEngine {
       this.masterGain = this.ctx.createGain()
       this.masterGain.gain.setValueAtTime(0.65, this.ctx.currentTime)
 
+      // Dedicated intro bus so intro audio can be silenced cleanly on handoff
+      this.introGain = this.ctx.createGain()
+      this.introGain.gain.setValueAtTime(1.0, this.ctx.currentTime)
+
+      this.introGain.connect(this.masterGain)
       this.masterGain.connect(this.compressor)
       this.compressor.connect(this.ctx.destination)
     } catch {
@@ -175,7 +181,121 @@ class SoundEngine {
     })
   }
 
+  /**
+   * Soft, airy cinematic swish/whoosh when intro typography glides in
+   */
+  public playSwish(intensity: number = 1.0) {
+    if (this.isMuted || !this.ctx || !this.masterGain || this.ctx.state !== 'running') return
+
+    const now = this.ctx.currentTime
+    const dur = 0.14
+    const bufSize = Math.floor(this.ctx.sampleRate * dur)
+    const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = Math.random() * 2 - 1
+    }
+
+    const noise = this.ctx.createBufferSource()
+    noise.buffer = buffer
+
+    const filter = this.ctx.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.Q.setValueAtTime(1.8, now)
+    filter.frequency.setValueAtTime(420, now)
+    filter.frequency.exponentialRampToValueAtTime(2200, now + dur * 0.45)
+    filter.frequency.exponentialRampToValueAtTime(650, now + dur)
+
+    const gain = this.ctx.createGain()
+    gain.gain.setValueAtTime(0.001, now)
+    gain.gain.linearRampToValueAtTime(0.14 * intensity, now + dur * 0.35)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur)
+
+    noise.connect(filter)
+    filter.connect(gain)
+    gain.connect(this.introGain || this.masterGain)
+    noise.start(now)
+    noise.stop(now + dur + 0.01)
+  }
+
+  /**
+   * Realistic glass fracture & cascading shard scatter (noise burst + crisp glass partials)
+   */
+  public playGlassShatter() {
+    if (this.isMuted || !this.ctx || !this.masterGain || this.ctx.state !== 'running') return
+
+    const now = this.ctx.currentTime
+
+    // 1. Initial crisp glass-crack noise transient
+    const crackDur = 0.18
+    const crackBuf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * crackDur), this.ctx.sampleRate)
+    const crackData = crackBuf.getChannelData(0)
+    for (let i = 0; i < crackData.length; i++) {
+      const env = Math.pow(1 - i / crackData.length, 2.8)
+      crackData[i] = (Math.random() * 2 - 1) * env
+    }
+
+    const crackSrc = this.ctx.createBufferSource()
+    crackSrc.buffer = crackBuf
+
+    const hp = this.ctx.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.setValueAtTime(1800, now)
+
+    const crackGain = this.ctx.createGain()
+    crackGain.gain.setValueAtTime(0.42, now)
+    crackGain.gain.exponentialRampToValueAtTime(0.001, now + crackDur)
+
+    crackSrc.connect(hp)
+    hp.connect(crackGain)
+    crackGain.connect(this.introGain || this.masterGain)
+    crackSrc.start(now)
+
+    // 2. Cascading falling glass shard tinkles (staggered over ~0.45s)
+    const shardCount = 14
+    for (let i = 0; i < shardCount; i++) {
+      const t = now + 0.02 + Math.pow(i / shardCount, 1.3) * 0.42 + Math.random() * 0.03
+      const freq = 2600 + Math.random() * 4400
+      const osc = this.ctx.createOscillator()
+      const g = this.ctx.createGain()
+
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(freq, t)
+      osc.frequency.exponentialRampToValueAtTime(freq * (0.88 + Math.random() * 0.08), t + 0.09)
+
+      const amp = 0.045 * (1 - i / (shardCount * 1.4))
+      g.gain.setValueAtTime(0.001, t)
+      g.gain.linearRampToValueAtTime(amp, t + 0.004)
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.08 + Math.random() * 0.06)
+
+      osc.connect(g)
+      g.connect(this.introGain || this.masterGain)
+      osc.start(t)
+      osc.stop(t + 0.16)
+    }
+  }
+
+  /**
+   * Smoothly silence all intro audio once the full name disappears and live portfolio appears
+   */
+  public stopIntro() {
+    if (!this.ctx || !this.introGain) return
+    const now = this.ctx.currentTime
+    this.introGain.gain.cancelScheduledValues(now)
+    this.introGain.gain.setValueAtTime(this.introGain.gain.value, now)
+    this.introGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06)
+  }
+
+  public resetIntroBus() {
+    if (!this.ctx || !this.introGain) return
+    const now = this.ctx.currentTime
+    this.introGain.gain.cancelScheduledValues(now)
+    this.introGain.gain.setValueAtTime(1.0, now)
+  }
+
   // Deprecated/removed starting sounds (no-op to prevent any start or scroll audio)
+  public playStampImpact() {}
+  public playOrbActivate() {}
   public playPortraitGather() {}
   public playParticleScatter() {}
   public playSandErase() {}

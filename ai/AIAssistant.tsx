@@ -237,31 +237,35 @@ export default function AIAssistant() {
   const jumpControls = useAnimation()
   const introControls = useAnimation()
 
-  // ── 1. INTRO ANIMATION ──
+  // ── 1. INTRO ANIMATION (coordinated with Cinematic Loader on /) ──
   useEffect(() => {
     let isCancelled = false
 
-    const runIntro = async () => {
+    const setInitialCenter = () => {
       introControls.set({
         position: "fixed",
-        top: "46%",
+        top: "27%",
         left: "50%",
         x: "-50%",
         y: "-50%",
-        scale: 0.2,
+        scale: 0.15,
         opacity: 0,
         zIndex: 9999,
       })
+    }
+
+    const runIntro = async () => {
+      setInitialCenter()
 
       await introControls.start({
-        scale: 1.85,
+        scale: 1.45,
         opacity: 1,
-        transition: { duration: 2.5, ease: [0.16, 1, 0.3, 1] },
+        transition: { duration: 0.95, ease: [0.16, 1, 0.3, 1] },
       })
 
       if (isCancelled) return
 
-      await new Promise((r) => setTimeout(r, 400))
+      await new Promise((r) => setTimeout(r, 450))
       if (isCancelled) return
 
       setStage("docking")
@@ -273,9 +277,9 @@ export default function AIAssistant() {
       await introControls.start({
         top: `calc(100% - ${targetBottom}px - 33px)`,
         left: `calc(100% - ${targetRight}px - 33px)`,
-        scale: 1.0,
+        scale: 0.85,
         transition: {
-          duration: 1.35,
+          duration: 1.15,
           ease: [0.22, 1, 0.36, 1],
         },
       })
@@ -285,9 +289,28 @@ export default function AIAssistant() {
       }
     }
 
-    void runIntro()
+    const isHome = typeof window !== "undefined" && window.location.pathname === "/"
+    if (!isHome) {
+      void runIntro()
+      return () => { isCancelled = true }
+    }
+
+    setInitialCenter()
+
+    const onEnter = () => {
+      if (!isCancelled) void runIntro()
+    }
+    const onSkip = () => {
+      if (!isCancelled) setStage("docked")
+    }
+
+    window.addEventListener("fk-ai-enter", onEnter, { once: true })
+    window.addEventListener("fk-ai-skip", onSkip, { once: true })
+
     return () => {
       isCancelled = true
+      window.removeEventListener("fk-ai-enter", onEnter)
+      window.removeEventListener("fk-ai-skip", onSkip)
     }
   }, [introControls])
 
@@ -645,27 +668,40 @@ export default function AIAssistant() {
             justifyContent: "center",
           }}
         >
-          <RobotAvatar size={88} isSmiling={true} />
-          {stage === "center-growing" && (
+          <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {/* Restrained Cyan Energy Orb Aura */}
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
-              style={{
-                marginTop: "16px",
-                fontFamily: "var(--font-space)",
-                fontSize: "13px",
-                fontWeight: 600,
-                letterSpacing: "2px",
-                color: "#00e5ff",
-                textTransform: "uppercase",
-                textShadow: "0 0 10px rgba(0, 229, 255, 0.6)",
-                whiteSpace: "nowrap",
+              animate={{
+                scale: stage === "center-growing" ? [0.92, 1.12, 0.96] : 0.7,
+                opacity: stage === "center-growing" ? [0.45, 0.8, 0.5] : 0,
               }}
-            >
-              AI Assistant Initializing...
-            </motion.div>
-          )}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+              style={{
+                position: "absolute",
+                width: "148px",
+                height: "148px",
+                borderRadius: "50%",
+                background: "radial-gradient(circle, rgba(34, 211, 238, 0.26) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 72%)",
+                boxShadow: "0 0 42px rgba(34, 211, 238, 0.28), inset 0 0 24px rgba(34, 211, 238, 0.16)",
+                border: "1px solid rgba(56, 189, 248, 0.28)",
+                pointerEvents: "none",
+              }}
+            />
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+              style={{
+                position: "absolute",
+                width: "126px",
+                height: "126px",
+                borderRadius: "50%",
+                border: "1px dashed rgba(201, 169, 110, 0.32)",
+                opacity: stage === "center-growing" ? 0.7 : 0,
+                pointerEvents: "none",
+              }}
+            />
+            <RobotAvatar size={84} isSmiling={true} />
+          </div>
         </motion.div>
       )}
 
