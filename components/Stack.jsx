@@ -10,11 +10,11 @@ export default function Stack() {
     <section
       id="stack"
       style={{
-        padding: isMobile ? '80px 24px' : '140px 100px',
+        padding: isMobile ? '80px 20px' : '140px 100px',
         maxWidth: '1400px',
         margin: '0 auto',
         position: 'relative',
-        overflow: 'visible',
+        overflow: isMobile ? 'hidden' : 'visible',
       }}
     >
       {/* Section Sub-heading */}

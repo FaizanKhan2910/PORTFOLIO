@@ -234,8 +234,8 @@ export default function ToolsOrbit({ isMobile = false }: ToolsOrbitProps) {
             rotateY: prefersReducedMotion ? 0 : tiltY,
             transformStyle: 'preserve-3d',
             position: 'relative',
-            width: isMobile ? 'min(90vw, 420px)' : '520px',
-            height: isMobile ? 'min(90vw, 420px)' : '520px',
+            width: isMobile ? 'min(74vw, 320px)' : '520px',
+            height: isMobile ? 'min(74vw, 320px)' : '520px',
             margin: '0 auto',
             display: 'flex',
             alignItems: 'center',
@@ -367,7 +367,7 @@ export default function ToolsOrbit({ isMobile = false }: ToolsOrbitProps) {
               <ChipNode
                 key={chip.id}
                 chip={chip}
-                radiusRatio={0.24}
+                radiusRatio={isMobile ? 0.22 : 0.24}
                 spinClass="orbit-counter-inner"
                 activeCategory={activeCategory}
                 isMobile={isMobile}
@@ -394,7 +394,7 @@ export default function ToolsOrbit({ isMobile = false }: ToolsOrbitProps) {
               <ChipNode
                 key={chip.id}
                 chip={chip}
-                radiusRatio={0.35}
+                radiusRatio={isMobile ? 0.31 : 0.35}
                 spinClass="orbit-counter-middle"
                 activeCategory={activeCategory}
                 isMobile={isMobile}
@@ -421,7 +421,7 @@ export default function ToolsOrbit({ isMobile = false }: ToolsOrbitProps) {
               <ChipNode
                 key={chip.id}
                 chip={chip}
-                radiusRatio={0.45}
+                radiusRatio={isMobile ? 0.4 : 0.45}
                 spinClass="orbit-counter-outer"
                 activeCategory={activeCategory}
                 isMobile={isMobile}
@@ -672,7 +672,19 @@ export default function ToolsOrbit({ isMobile = false }: ToolsOrbitProps) {
         }
         @media (max-width: 640px) {
           .orbit-stage {
-            --s: min(90vw, 420px);
+            --s: min(74vw, 320px);
+          }
+        }
+
+        /* Phones/tablets: the blurred aurora blobs expand the scrollable
+           overflow area (filter region) — drop the filter and shrink them.
+           Desktop (1024px and up) keeps the original blurs untouched. */
+        @media (max-width: 1023px) {
+          .aurora-blob-1,
+          .aurora-blob-2 {
+            filter: none !important;
+            width: 180px !important;
+            height: 180px !important;
           }
         }
 

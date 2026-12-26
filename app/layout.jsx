@@ -14,6 +14,12 @@ const space = Space_Grotesk({
   display: 'swap',
 })
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
+
 export const metadata = {
   title: 'Faizan Khan — Full-Stack Developer',
   description: '4× National Hackathon Podium Finisher (3 Wins, 1 Runner-Up). Full-Stack Engineer building AI-powered products.',

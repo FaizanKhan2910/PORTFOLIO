@@ -949,8 +949,8 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       style={{
         position: 'fixed',
         inset: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         pointerEvents: 'none',
         zIndex: 1,
         overflow: 'hidden',

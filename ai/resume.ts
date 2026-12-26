@@ -83,7 +83,7 @@ export const SKILLS: Skill[] = [
   { name: "MongoDB Atlas", category: "database", aliases: ["mongodb atlas", "mongo atlas", "atlas"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: ["airbnb", "stock_platform"] },
   { name: "PostgreSQL", category: "database", aliases: ["postgresql", "postgres", "pg"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: ["green_density"] },
   { name: "Supabase", category: "database", aliases: ["supabase"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: [] },
-  { name: "Qdrant", category: "database", aliases: ["qdrant"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: [] },
+  { name: "Qdrant", category: "database", aliases: ["qdrant"], evidence: "Databases: MongoDB, MongoDB Atlas, PostgreSQL, Supabase, Qdrant", usedIn: ["trace_dsa"] },
 
   // DevOps
   { name: "Docker", category: "devops", aliases: ["docker"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: ["green_density"] },
@@ -96,17 +96,17 @@ export const SKILLS: Skill[] = [
   { name: "Render", category: "devops", aliases: ["render"], evidence: "Cloud & DevOps: Docker, Kubernetes, Git, GitHub, GitHub Actions, CI/CD, Vercel, Render", usedIn: ["sigmagpt"] },
 
   // AI / ML & LLM Technologies
-  { name: "LLM Integration", category: "ai_ml", aliases: ["llm integration", "llm"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["dentra", "sigmagpt"] },
+  { name: "LLM Integration", category: "ai_ml", aliases: ["llm integration", "llm"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["trace_dsa", "dentra", "sigmagpt"] },
   { name: "LangChain", category: "ai_ml", aliases: ["langchain", "lang chain"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
   { name: "LangGraph", category: "ai_ml", aliases: ["langgraph", "lang graph"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
   { name: "MCP", category: "ai_ml", aliases: ["mcp", "model context protocol"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
   { name: "LLM Agents", category: "ai_ml", aliases: ["llm agents", "ai agents", "agents"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
   { name: "Function Calling", category: "ai_ml", aliases: ["function calling", "tool calling"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
-  { name: "Embeddings", category: "ai_ml", aliases: ["embeddings", "embedding", "bge embeddings"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
-  { name: "RAG", category: "ai_ml", aliases: ["rag", "retrieval augmented generation", "retrieval-augmented generation"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
-  { name: "Vector Search", category: "ai_ml", aliases: ["vector search", "semantic search"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "Embeddings", category: "ai_ml", aliases: ["embeddings", "embedding", "bge embeddings"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["trace_dsa"] },
+  { name: "RAG", category: "ai_ml", aliases: ["rag", "retrieval augmented generation", "retrieval-augmented generation"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["trace_dsa"] },
+  { name: "Vector Search", category: "ai_ml", aliases: ["vector search", "semantic search"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["trace_dsa"] },
   { name: "Prompt Engineering", category: "ai_ml", aliases: ["prompt engineering"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
-  { name: "Groq API", category: "ai_ml", aliases: ["groq", "groq api"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: [] },
+  { name: "Groq API", category: "ai_ml", aliases: ["groq", "groq api"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["trace_dsa"] },
   { name: "Computer Vision", category: "ai_ml", aliases: ["computer vision", "cv"], evidence: "AI & LLM Technologies: LLM Integration, LangChain, LangGraph, MCP, LLM Agents, Function Calling, Embeddings, RAG, Vector Search, Prompt Engineering, Gemini API, Groq API, Computer Vision", usedIn: ["dentra"] },
   { name: "YOLOv8", category: "ai_ml", aliases: ["yolo", "yolov8", "yolo v8"], evidence: "Computer Vision: YOLOv8 for dental issue detection in DENTRA.", usedIn: ["dentra"] },
   { name: "Llama-3", category: "ai_ml", aliases: ["llama", "llama3", "llama-3", "llama 3"], evidence: "LLM Integration: Llama-3 for clinical reasoning in DENTRA.", usedIn: ["dentra"] },
@@ -135,6 +135,14 @@ export const SKILLS: Skill[] = [
 // ─── PROJECT REGISTRY ────────────────────────────────────────────────────────
 
 export const PROJECTS: Project[] = [
+  {
+    id: "trace_dsa",
+    name: "TRACE-DSA – AI / RAG Engineering",
+    description: "Flagship AI-powered DSA learning and retrieval system over Kunal Kushwaha's 69-lecture Java + DSA course (79.6 hours). Transcripts are chunked, embedded with BAAI/bge-small-en-v1.5 (384-dim), and indexed in Qdrant (7,055 passages); an LLM via Groq synthesizes answers grounded only in retrieved excerpts, cited [n] and linked to the exact lecture timestamp. Deep Research mode decomposes a question into 2–4 sub-queries before merged retrieval.",
+    technologies: ["RAG", "Qdrant", "Embeddings", "Vector Search", "Groq API", "Next.js", "Python", "Whisper"],
+    evidence: "TRACE-DSA: RAG over 69 lectures / 79.6 hours, 7,055 Qdrant vectors, BAAI/bge-small-en-v1.5 embeddings, Groq Llama-3.3-70B grounded answers with timestamp citations.",
+    awards: "Flagship Project",
+  },
   {
     id: "dentra",
     name: "DENTRA – DentalVision AI",

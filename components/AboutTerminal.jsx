@@ -37,11 +37,12 @@ const AUTO_COMMANDS = [
   {
     cmd: 'projects --highlights',
     output: [
-      '01  DENTRA           [🏆 1st Place National · 70+ teams] — YOLOv8 + Llama-3 Dental Diagnostics',
-      '02  SigmaGPT         [Production SaaS · Stripe Billing] — AI Image Gen · 100+ txns/month',
-      '03  NEXUS AUTH       [🏆 1st Place National · 70+ teams] — Multimodal Biometrics & SOS Voice AI',
-      '04  STOCK PLATFORM   [High-Speed Fintech Dashboard] — Real-time P&L · Sub-100ms response',
-      '05  AI CODE ANALYZER [🏆 1st Place CODEFORGE] — Gemini AI + AST static complexity analysis',
+      '01  TRACE-DSA        [◆ Flagship · AI/RAG] — Qdrant RAG over 69 lectures · 7,055 vectors',
+      '02  DENTRA           [🏆 1st Place National · 70+ teams] — YOLOv8 + Llama-3 Dental Diagnostics',
+      '03  SigmaGPT         [Production SaaS · Stripe Billing] — AI Image Gen · 100+ txns/month',
+      '04  NEXUS AUTH       [🏆 1st Place National · 70+ teams] — Multimodal Biometrics & SOS Voice AI',
+      '05  STOCK PLATFORM   [High-Speed Fintech Dashboard] — Real-time P&L · Sub-100ms response',
+      '06  AI CODE ANALYZER [🏆 1st Place CODEFORGE] — Gemini AI + AST static complexity analysis',
     ],
   },
   {

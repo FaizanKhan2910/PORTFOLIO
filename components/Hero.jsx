@@ -91,24 +91,30 @@ export default function Hero({ isLoaded = true }) {
         const p = Math.max(0, Math.min(1, -rect.top / totalScroll))
         setScrollProgress(p)
 
-        // Scrubbed Circular-Fly-Away scroll effect on "FAIZAN KHAN" and Role text
+        // Scrubbed Circular-Fly-Away scroll effect on "FAIZAN KHAN" and Role text.
+        // Keep the desktop translateY(-50%) centering inside the JS transform,
+        // otherwise the scroll handler drops both blocks below center.
+        const centerY = window.innerWidth < 768 ? '' : 'translateY(-50%) '
+        // No horizontal fly-away below 1024px: ±200px throws the role text
+        // past the right edge and expands the page scroll width on phones.
+        const flyFactor = window.innerWidth < 1024 ? 0 : 1
         if (leftNameRef.current) {
-          const flyX = -p * 200
+          const flyX = -p * 200 * flyFactor
           const flyY = -p * 80
           const flyRot = -p * 10
           const flyScale = Math.max(0.7, 1 - p * 0.25)
           const flyOpacity = Math.max(0, 1 - p * 1.5)
-          leftNameRef.current.style.transform = `translate3d(${flyX}px, ${flyY}px, 0) rotate(${flyRot}deg) scale(${flyScale})`
+          leftNameRef.current.style.transform = `${centerY}translate3d(${flyX}px, ${flyY}px, 0) rotate(${flyRot}deg) scale(${flyScale})`
           leftNameRef.current.style.opacity = flyOpacity
         }
 
         if (rightRoleRef.current) {
-          const flyX = p * 200
+          const flyX = p * 200 * flyFactor
           const flyY = -p * 80
           const flyRot = p * 10
           const flyScale = Math.max(0.7, 1 - p * 0.25)
           const flyOpacity = Math.max(0, 1 - p * 1.5)
-          rightRoleRef.current.style.transform = `translate3d(${flyX}px, ${flyY}px, 0) rotate(${flyRot}deg) scale(${flyScale})`
+          rightRoleRef.current.style.transform = `${centerY}translate3d(${flyX}px, ${flyY}px, 0) rotate(${flyRot}deg) scale(${flyScale})`
           rightRoleRef.current.style.opacity = flyOpacity
         }
       })
@@ -137,7 +143,7 @@ export default function Hero({ isLoaded = true }) {
         style={{
           position: 'sticky',
           top: 0,
-          height: '100vh',
+          height: isMobile ? '100svh' : '100vh',
           display: 'flex',
           alignItems: 'center',
           justifyContent: isMobile ? 'center' : 'flex-start',
@@ -289,8 +295,8 @@ export default function Hero({ isLoaded = true }) {
                   rel="noopener noreferrer"
                   onClick={() => sound.playButtonClick()}
                   style={{
-                    width: '42px',
-                    height: '42px',
+                    width: '44px',
+                    height: '44px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

@@ -106,6 +106,82 @@ class SoundEngine {
   }
 
   /**
+   * Robotic entrance: servo sweep rising as the robot flies in, a soft
+   * landing thud on settle, then a visor-boot chirp. Silent unless the
+   * AudioContext is already running (browser autoplay policy).
+   */
+  public playRobotEntrance() {
+    if (this.isMuted) return
+    this.initCtx()
+    if (!this.ctx || !this.masterGain || this.ctx.state !== 'running') return
+
+    const now = this.ctx.currentTime
+
+    // Servo sweep (sawtooth through a sweeping bandpass)
+    const osc = this.ctx.createOscillator()
+    const oscGain = this.ctx.createGain()
+    const bp = this.ctx.createBiquadFilter()
+    osc.type = 'sawtooth'
+    osc.frequency.setValueAtTime(70, now)
+    osc.frequency.exponentialRampToValueAtTime(540, now + 1.5)
+    bp.type = 'bandpass'
+    bp.Q.value = 7
+    bp.frequency.setValueAtTime(420, now)
+    bp.frequency.exponentialRampToValueAtTime(2400, now + 1.5)
+    oscGain.gain.setValueAtTime(0.0, now)
+    oscGain.gain.linearRampToValueAtTime(0.11, now + 0.25)
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 1.9)
+    osc.connect(bp)
+    bp.connect(oscGain)
+    oscGain.connect(this.masterGain)
+    osc.start(now)
+    osc.stop(now + 1.95)
+
+    // Underlying servo hum
+    const sub = this.ctx.createOscillator()
+    const subGain = this.ctx.createGain()
+    sub.type = 'sine'
+    sub.frequency.setValueAtTime(55, now)
+    sub.frequency.exponentialRampToValueAtTime(118, now + 1.5)
+    subGain.gain.setValueAtTime(0.0, now)
+    subGain.gain.linearRampToValueAtTime(0.07, now + 0.3)
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.85)
+    sub.connect(subGain)
+    subGain.connect(this.masterGain)
+    sub.start(now)
+    sub.stop(now + 1.9)
+
+    // Landing thud on settle (~2.15s in, matching the flight path)
+    const landAt = now + 2.15
+    const thud = this.ctx.createOscillator()
+    const thudGain = this.ctx.createGain()
+    thud.type = 'square'
+    thud.frequency.setValueAtTime(165, landAt)
+    thud.frequency.exponentialRampToValueAtTime(52, landAt + 0.18)
+    thudGain.gain.setValueAtTime(0.16, landAt)
+    thudGain.gain.exponentialRampToValueAtTime(0.001, landAt + 0.22)
+    thud.connect(thudGain)
+    thudGain.connect(this.masterGain)
+    thud.start(landAt)
+    thud.stop(landAt + 0.25)
+
+    // Visor-boot chirp right after landing
+    const chirpAt = now + 2.35
+    const chirp = this.ctx.createOscillator()
+    const chirpGain = this.ctx.createGain()
+    chirp.type = 'sine'
+    chirp.frequency.setValueAtTime(880, chirpAt)
+    chirp.frequency.exponentialRampToValueAtTime(1320, chirpAt + 0.12)
+    chirpGain.gain.setValueAtTime(0.0, chirpAt)
+    chirpGain.gain.linearRampToValueAtTime(0.09, chirpAt + 0.02)
+    chirpGain.gain.exponentialRampToValueAtTime(0.001, chirpAt + 0.18)
+    chirp.connect(chirpGain)
+    chirpGain.connect(this.masterGain)
+    chirp.start(chirpAt)
+    chirp.stop(chirpAt + 0.2)
+  }
+
+  /**
    * Ethereal ascending crystalline pop & dissolve sound for skill chips
    */
   public playSkillPop() {

@@ -94,7 +94,6 @@ export default function Loader({ onRevealStart, onComplete }) {
   const canvasRef = useRef(null)
   const flashRef = useRef(null)
   const finishedRef = useRef(false)
-  const aiTriggeredRef = useRef(false)
   const onRevealStartRef = useRef(onRevealStart)
   const onCompleteRef = useRef(onComplete)
   onRevealStartRef.current = onRevealStart
@@ -108,9 +107,12 @@ export default function Loader({ onRevealStart, onComplete }) {
     finishedRef.current = true
     sound.stopIntro()
 
-    if (skipped) {
-      window.dispatchEvent(new CustomEvent('fk-ai-skip'))
-    }
+    // Signal (once) that the intro is over — natural finish or skip alike.
+    // The AI assistant listens for this and still waits until the visitor
+    // has scrolled ~80% past the hero before appearing. The window flag
+    // covers the case where the assistant mounts after this fires.
+    window.fkIntroDone = true
+    window.dispatchEvent(new CustomEvent('fk-ai-intro-done'))
 
     setFadingOut(true)
     onRevealStartRef.current?.()
@@ -331,11 +333,9 @@ export default function Loader({ onRevealStart, onComplete }) {
           t > 2.35 ? String(Math.max(0, 1 - (t - 2.35) * 1.8)) : '0'
       }
 
-      // AI Assistant orb enters gracefully right as FAIZAN KHAN gleams in full formation
-      if (t >= 4.9 && !aiTriggeredRef.current && !finishedRef.current) {
-        aiTriggeredRef.current = true
-        window.dispatchEvent(new CustomEvent('fk-ai-enter'))
-      }
+      // The AI assistant is intentionally NOT triggered during the intro —
+      // it only appears after the intro finishes and the visitor has
+      // scrolled past the hero (see ai/AIAssistant.tsx).
 
       // Once FAIZAN KHAN has morphed into the portrait/body, smoothly hand off to live Hero
       if (t >= 9.05 && !finishedRef.current) {

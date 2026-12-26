@@ -68,11 +68,20 @@ He is a **Full-Stack Application Developer + AI Engineer** with hands-on industr
     title: "Projects Overview",
     keywords: ["project", "projects", "built", "build", "portfolio", "work", "apps", "software", "best", "showcase"],
     text: `Faizan's key projects are:
-1. DENTRA – DentalVision AI (YOLOv8, Llama-3, React.js, Node.js, Express.js, MongoDB): AI-powered dental diagnostic ecosystem that automates X-ray to treatment report workflow. Won 1st at JSS Navotthana 2.0.
-2. SigmaGPT (React 19, Node.js, Express.js, MongoDB, Gemini 2.5 Flash, Stripe, Render): Production AI chat & image generation platform with JWT/bcrypt auth, Stripe payments, 50+ monthly transactions, 30+ concurrent users, ImageKit CDN reducing load time by 45%.
-3. Airbnb Clone (React.js, Node.js, Express.js, MongoDB Atlas, Multer+Cloudinary, Joi, MapLibre GL, Render): Full-stack Airbnb-inspired travel platform with real-time map discovery (MapLibre/GeoJSON), Passport.js auth with 7-day session persistence, role-based authorization, and cascading review deletion via Mongoose middleware.
-4. Green Density (Next.js, React, Leaflet, Turf.js): GIS-based greenery explorer built at his internship with NDVI data and interactive maps.`,
-    short: "Faizan's key projects are DENTRA (AI dental diagnostics with YOLOv8 & Llama-3), SigmaGPT (AI SaaS with Stripe), an Airbnb clone (full-stack with MapLibre maps), and Green Density (GIS greenery explorer from his internship).",
+1. TRACE-DSA (RAG, Qdrant, BAAI/bge-small-en-v1.5, Groq Llama-3.3-70B, Next.js, Whisper): Flagship AI-powered DSA learning and retrieval system over Kunal Kushwaha's 69 lectures (79.6 hours). 7,055 transcript passages are embedded (384-dim) and indexed in Qdrant; answers are synthesized only from retrieved excerpts, cited [n] and linked to the exact lecture timestamp.
+2. DENTRA – DentalVision AI (YOLOv8, Llama-3, React.js, Node.js, Express.js, MongoDB): AI-powered dental diagnostic ecosystem that automates X-ray to treatment report workflow. Won 1st at JSS Navotthana 2.0.
+3. SigmaGPT (React 19, Node.js, Express.js, MongoDB, Gemini 2.5 Flash, Stripe, Render): Production AI chat & image generation platform with JWT/bcrypt auth, Stripe payments, 50+ monthly transactions, 30+ concurrent users, ImageKit CDN reducing load time by 45%.
+4. Airbnb Clone (React.js, Node.js, Express.js, MongoDB Atlas, Multer+Cloudinary, Joi, MapLibre GL, Render): Full-stack Airbnb-inspired travel platform with real-time map discovery (MapLibre/GeoJSON), Passport.js auth with 7-day session persistence, role-based authorization, and cascading review deletion via Mongoose middleware.
+5. Green Density (Next.js, React, Leaflet, Turf.js): GIS-based greenery explorer built at his internship with NDVI data and interactive maps.`,
+    short: "Faizan's flagship project is TRACE-DSA — a RAG system (Qdrant, bge embeddings, Groq Llama-3.3-70B) that answers DSA questions grounded in 69 lectures / 7,055 indexed passages with timestamp citations — followed by DENTRA (AI dental diagnostics), SigmaGPT (AI SaaS with Stripe), an Airbnb clone, and Green Density.",
+  },
+
+  {
+    id: "trace_dsa",
+    title: "TRACE-DSA – AI / RAG Engineering",
+    keywords: ["trace", "trace-dsa", "trace dsa", "kdsa", "rag", "retrieval", "qdrant", "kunal", "kushwaha", "bge", "embeddings", "vector search", "semantic search", "groq", "whisper", "deep research"],
+    text: `TRACE-DSA is Faizan's flagship AI engineering project: an AI-powered learning and retrieval system built around Kunal Kushwaha's Java + DSA lectures. It indexes 69 lectures (79.6 hours) — transcripts from YouTube captions, with Whisper (faster-whisper) backfilling missing/low-quality videos — into 7,055 passages chunked and embedded with BAAI/bge-small-en-v1.5 (384-dim, fastembed) and stored in Qdrant (cosine). A question is embedded and semantically retrieved from Qdrant; Deep Research mode first decomposes it into 2–4 sub-queries. Llama-3.3-70B via Groq then synthesizes an answer using ONLY the retrieved excerpts, citing claims as [n], replying "not covered in this playlist" when the corpus lacks coverage, and every source links to the exact lecture timestamp in the Next.js + Three.js workbench. Live at trace-kunal-kushwaha.vercel.app, code at github.com/FaizanKhan2910/TRACE-DSA.`,
+    short: "TRACE-DSA is Faizan's flagship RAG system: 69 lectures (79.6 hrs) chunked, embedded with BAAI/bge-small-en-v1.5 and indexed as 7,055 Qdrant vectors; questions get Groq Llama-3.3-70B answers grounded only in retrieved excerpts, cited [n] with exact-timestamp links — plus a Deep Research mode that decomposes questions into sub-queries.",
   },
 
   {

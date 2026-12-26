@@ -17,6 +17,15 @@ export default function MobileMenu({ isOpen, onClose }) {
     return () => { document.body.style.overflow = 'unset' }
   }, [isOpen])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, onClose])
+
   const scrollTo = (id) => {
     sound.playButtonClick()
     onClose()
@@ -33,21 +42,30 @@ export default function MobileMenu({ isOpen, onClose }) {
   return (
     <div style={{
       position: 'fixed', inset: 0,
-      background: '#0C0C0E', zIndex: 200,
+      background: '#0C0C0E', zIndex: 10020,
       display: 'flex', flexDirection: 'column',
       justifyContent: 'center', alignItems: 'center',
-      transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
-      transition: 'transform 0.4s cubic-bezier(0.76, 0, 0.24, 1)',
+      // Clip-path slide (not translateX): the closed menu's box never leaves
+      // the viewport, so it cannot expand the page scroll width.
+      clipPath: isOpen ? 'inset(0 0 0 0%)' : 'inset(0 0 0 100%)',
+      visibility: isOpen ? 'visible' : 'hidden',
+      transition: `clip-path 0.4s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s ${isOpen ? '0s' : '0.4s'}`,
       pointerEvents: isOpen ? 'all' : 'none',
-    }}>
+    }}
+    aria-hidden={!isOpen}
+    >
       {/* Close button */}
       <button
         onClick={onClose}
+        aria-label="Close menu"
         style={{
-          position: 'absolute', top: '24px', right: '24px',
+          position: 'absolute',
+          top: 'calc(12px + env(safe-area-inset-top, 0px))', right: '16px',
+          width: '44px', height: '44px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: 'none', border: 'none',
           color: '#C9A96E', fontSize: '24px',
-          padding: '8px', paddingRight: 0,
+          cursor: 'pointer',
         }}
       >
         ✕
@@ -122,7 +140,8 @@ export default function MobileMenu({ isOpen, onClose }) {
         {SOCIALS.map(s => (
           <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" style={{
             fontFamily: 'var(--font-space)', fontSize: '12px', letterSpacing: '1px',
-            color: '#7A7572', textDecoration: 'none', textTransform: 'uppercase'
+            color: '#7A7572', textDecoration: 'none', textTransform: 'uppercase',
+            display: 'flex', alignItems: 'center', minHeight: '44px', padding: '0 6px',
           }}>
             {s.label}
           </a>

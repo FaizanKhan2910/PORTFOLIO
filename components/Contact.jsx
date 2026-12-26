@@ -137,7 +137,7 @@ export default function Contact() {
               }} />
               <style>{`@keyframes glow { 0%,100%{opacity:1}50%{opacity:0.4} }`}</style>
               <span style={{ fontFamily: 'var(--font-space)', fontSize: '11px', letterSpacing: '2px', color: '#3fb950', textTransform: 'uppercase' }}>
-                Open to internships · Summer 2026
+                Open to internships · Summer 2027
               </span>
             </div>
           </div>

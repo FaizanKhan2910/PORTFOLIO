@@ -1,18 +1,23 @@
 /* ai/assistant.css
-   Futuristic, dark sci-fi aesthetic with subtle cyan glow.
-   3D AI Robot Agent with loading expansion, docking, high-jump, and smiling effects. */
+   Dark black-and-gold assistant UI. The gold FK orb trigger only appears
+   after the intro and past the hero (see ai/AIAssistant.tsx). */
 
 .fkai-root {
-  --fk-cyan: #00e5ff;
-  --fk-cyan-bright: #6effff;
-  --fk-cyan-dim: rgba(0, 229, 255, 0.28);
-  --fk-cyan-subtle: rgba(0, 229, 255, 0.08);
-  --fk-gold: #c8a97a;
-  --fk-bg-panel: #0d1017;
-  --fk-bg-chat: #090b0f;
-  --fk-bubble-bot: #141822;
-  --fk-bubble-user: #0e2433;
-  --fk-border: rgba(0, 229, 255, 0.18);
+  --fk-cyan: #c9a96e;
+  --fk-cyan-bright: #ecd9ac;
+  --fk-cyan-dim: rgba(201, 169, 110, 0.32);
+  --fk-cyan-subtle: rgba(201, 169, 110, 0.08);
+  --fk-gold: #c9a96e;
+  --fk-fab-size: 56px;
+  --fk-fab-edge: 8px;
+  --fk-robot-w: 220px;
+  --fk-robot-h: 260px;
+  --fk-robot-bottom: 6px;
+  --fk-bg-panel: #100e0a;
+  --fk-bg-chat: #0b0a08;
+  --fk-bubble-bot: #171310;
+  --fk-bubble-user: #2b2113;
+  --fk-border: rgba(201, 169, 110, 0.22);
   --fk-border-subtle: rgba(255, 255, 255, 0.08);
   --fk-text: #f1ede4;
   --fk-muted: #8b949e;
@@ -21,114 +26,109 @@
 }
 
 /* ==========================================================================
-   3D ROBOT AVATAR CONTAINER & GLOW RIMS
+   GOLD FK ORB AVATAR
    ========================================================================== */
 
-.fkai-robot-3d {
-  position: relative;
+.fkai-orb {
   border-radius: 50%;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 20px rgba(0, 229, 255, 0.45);
-  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 0.25s ease;
-  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+  background: radial-gradient(circle at 32% 28%, #f3e2b3 0%, #c9a96e 52%, #7d5f27 100%);
+  border: 1px solid rgba(243, 226, 179, 0.75);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(201, 169, 110, 0.35), inset 0 1px 2px rgba(255, 244, 214, 0.8);
+  color: #221803;
 }
 
-.fkai-robot-img {
+.fkai-orb span {
+  font-family: var(--font-space), "Space Grotesk", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+/* Robot face avatar (chat header / fallback) */
+.fkai-face {
+  border-radius: 50%;
+  flex-shrink: 0;
+  user-select: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+.fkai-face svg {
+  display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
-  transition: filter 0.3s ease;
-}
-
-/* Outer cyan/gold rim glow */
-.fkai-rim-glow {
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: linear-gradient(135deg, var(--fk-cyan) 0%, rgba(0, 229, 255, 0.2) 50%, var(--fk-gold) 100%) border-box;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: destination-out;
-  mask-composite: exclude;
-  pointer-events: none;
-  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.6));
-}
-
-/* Smiling / Joyful state */
-.fkai-robot-3d.smiling .fkai-robot-img {
-  filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.8)) brightness(1.08);
-}
-
-.fkai-robot-3d.smiling .fkai-rim-glow {
-  filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.9));
-  animation: fkai-rim-spin 3s linear infinite;
-}
-
-@keyframes fkai-rim-spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* High Jump Jet Trail Effect */
-.fkai-jet-trail {
-  position: absolute;
-  bottom: -18px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 24px;
-  height: 36px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at top, #00e5ff 0%, rgba(0, 229, 255, 0.4) 40%, transparent 80%);
-  filter: blur(4px);
-  pointer-events: none;
-  animation: fkai-jet-flicker 0.15s infinite alternate;
-}
-
-@keyframes fkai-jet-flicker {
-  0% { opacity: 0.7; transform: translateX(-50%) scaleY(0.9); }
-  100% { opacity: 1; transform: translateX(-50%) scaleY(1.2); }
-}
-
-/* Sparkle overlay */
-.fkai-smile-sparkle {
-  position: absolute;
-  inset: -8px;
-  pointer-events: none;
-  display: flex;
-  justify-content: space-between;
-}
-
-.fkai-smile-sparkle .sparkle {
-  font-size: 16px;
-  animation: fkai-sparkle-float 1.2s ease-out infinite alternate;
-}
-
-.fkai-smile-sparkle .sparkle-1 {
-  align-self: flex-start;
-}
-
-.fkai-smile-sparkle .sparkle-2 {
-  align-self: flex-end;
-}
-
-@keyframes fkai-sparkle-float {
-  0% { transform: translateY(0) scale(0.8); opacity: 0.5; }
-  100% { transform: translateY(-8px) scale(1.2); opacity: 1; }
 }
 
 /* ==========================================================================
-   FLOATING ROBOT TRIGGER BUTTON (FAB)
+   3D ROBOT STAGE (desktop: bottom-right, above the hero RESUME link)
    ========================================================================== */
 
-.fkai-fab {
+.fk-robot-wrap {
   position: fixed;
-  right: 28px;
-  bottom: 28px;
-  z-index: 9999;
-  width: 66px;
-  height: 66px;
+  right: var(--fk-fab-edge);
+  bottom: var(--fk-robot-bottom);
+  width: var(--fk-robot-w);
+  height: var(--fk-robot-h);
+  z-index: 9997;
+  pointer-events: none;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+  animation: fk-robot-in 0.5s ease both;
+}
+
+.fk-robot-wrap.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes fk-robot-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fk-robot-canvas-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.fk-robot-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  pointer-events: none;
+}
+
+/* Transparent keyboard/click target over the robot (canvas itself never captures events) */
+.fk-robot-hitarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+  border-radius: 20px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fk-robot-hitarea:focus-visible {
+  outline: 2px solid var(--fk-gold);
+  outline-offset: 3px;
+}
+
+/* Gold 2D fallback (WebGL unavailable) */
+.fkai-fab-fallback {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--fk-fab-size);
+  height: var(--fk-fab-size);
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -136,78 +136,83 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  outline: none;
   padding: 0;
-  user-select: none;
-  transition: transform 0.2s ease;
+  pointer-events: auto;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.fkai-fab:hover .fkai-robot-3d {
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8), 0 0 28px rgba(0, 229, 255, 0.65);
-  transform: scale(1.06);
+.fkai-fab-fallback:hover .fkai-face {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 10px rgba(201, 169, 110, 0.45));
 }
 
-/* Pulsating radar ring */
-.fkai-radar-ring {
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 1.5px solid var(--fk-cyan);
-  pointer-events: none;
-  animation: fkai-radar 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-
-@keyframes fkai-radar {
-  0% { transform: scale(0.94); opacity: 0.85; }
-  70% { transform: scale(1.45); opacity: 0; }
-  100% { transform: scale(1.45); opacity: 0; }
+.fkai-fab-fallback:focus-visible {
+  outline: 2px solid var(--fk-gold);
+  outline-offset: 3px;
 }
 
 .fkai-fab-close {
-  width: 44px;
-  height: 44px;
+  width: var(--fk-fab-size);
+  height: var(--fk-fab-size);
   border-radius: 50%;
-  background: rgba(13, 16, 23, 0.95);
-  border: 1.5px solid var(--fk-cyan);
-  color: var(--fk-cyan);
+  background: rgba(16, 14, 10, 0.97);
+  border: 1.5px solid var(--fk-gold);
+  color: var(--fk-gold);
   font-size: 20px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 16px rgba(201, 169, 110, 0.4);
 }
 
-/* ==========================================================================
-   FLOATING THOUGHT BUBBLE INVITATION
-   ========================================================================== */
-
-.fkai-hint {
-  position: fixed;
-  right: 28px;
-  bottom: 106px;
-  z-index: 9998;
-  max-width: 260px;
-  padding: 10px 14px;
+/* Greeting bubble after the wave */
+.fk-robot-greeting {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 16%;
+  white-space: normal;
+  width: 205px;
+  max-width: 230px;
+  padding: 9px 13px;
   border-radius: 14px 14px 4px 14px;
-  background: rgba(13, 16, 23, 0.94);
+  background: rgba(16, 14, 10, 0.94);
   border: 1px solid var(--fk-cyan-dim);
   color: var(--fk-text);
-  font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
+  pointer-events: none;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 16px rgba(0, 229, 255, 0.18);
-  user-select: none;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 16px rgba(201, 169, 110, 0.18);
+  animation: fk-robot-bubble 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.fkai-hint:hover {
-  border-color: var(--fk-cyan);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 22px rgba(0, 229, 255, 0.35);
+@keyframes fk-robot-bubble {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Grand-entrance atmosphere (non-interactive) */
+.fk-robot-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  pointer-events: none;
+  background: radial-gradient(ellipse 95% 85% at 84% 84%, transparent 42%, rgba(0, 0, 0, 0.52) 100%);
+  animation: fk-robot-in 0.8s ease both;
+}
+
+.fk-robot-spotlight {
+  /* Full-viewport layer with the glow anchored bottom-right — a fixed-size
+     translated box here used to overflow the right edge on phones. */
+  position: fixed;
+  inset: 0;
+  z-index: 9981;
+  pointer-events: none;
+  background: radial-gradient(ellipse 58% 58% at 93% 93%, rgba(201, 169, 110, 0.22) 0%, rgba(201, 169, 110, 0.07) 42%, transparent 68%);
+  animation: fk-robot-in 0.8s ease both;
 }
 
 /* ==========================================================================
@@ -216,17 +221,22 @@
 
 .fkai-panel {
   position: fixed;
-  right: 28px;
-  bottom: 106px;
+  right: var(--fk-fab-edge);
+  /* Anchored at the robot's own corner slot so the panel opens over
+     (covering) the robot instead of floating above it. Closing the
+     panel reveals the robot in exactly the same spot. */
+  bottom: var(--fk-robot-bottom);
   z-index: 9999;
   width: min(390px, calc(100vw - 32px));
-  height: min(580px, calc(100vh - 120px));
+  /* Same height as the robot stage: the panel exactly covers the robot's
+     slot and never extends above it. Mobile overrides with a bottom sheet. */
+  height: var(--fk-robot-h);
   display: flex;
   flex-direction: column;
   background: var(--fk-bg-panel);
   border: 1px solid var(--fk-border);
   border-radius: 20px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 32px rgba(0, 229, 255, 0.15);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 32px rgba(201, 169, 110, 0.15);
   overflow: hidden;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -274,8 +284,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #00e5ff;
-  box-shadow: 0 0 6px #00e5ff;
+  background: #c9a96e;
+  box-shadow: 0 0 6px #c9a96e;
   display: inline-block;
   animation: fkai-dot-pulse 2s ease-in-out infinite;
 }
@@ -316,7 +326,7 @@
   color: var(--fk-cyan);
   border-color: var(--fk-cyan-dim);
   background: var(--fk-cyan-subtle);
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 0 8px rgba(201, 169, 110, 0.2);
 }
 
 /* Messages area with micro-dot wallpaper */
@@ -328,7 +338,7 @@
   flex-direction: column;
   gap: 10px;
   background-color: var(--fk-bg-chat);
-  background-image: radial-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(201, 169, 110, 0.06) 1px, transparent 1px);
   background-size: 20px 20px;
   scroll-behavior: smooth;
 }
@@ -381,11 +391,11 @@
 }
 
 .fkai-user .fkai-bubble {
-  background: linear-gradient(135deg, #0e2a3c 0%, #0a1f2e 100%);
+  background: linear-gradient(135deg, #2b2113 0%, #1d160b 100%);
   border: 1px solid var(--fk-cyan-dim);
   border-top-right-radius: 3px;
-  color: #e9f8ff;
-  box-shadow: 0 4px 16px rgba(0, 229, 255, 0.12);
+  color: #f6ecd7;
+  box-shadow: 0 4px 16px rgba(201, 169, 110, 0.12);
 }
 
 /* Structured message layout & spacing */
@@ -422,11 +432,11 @@
   font-size: 11px;
   line-height: 1.8;
   flex-shrink: 0;
-  text-shadow: 0 0 6px rgba(0, 229, 255, 0.6);
+  text-shadow: 0 0 6px rgba(201, 169, 110, 0.6);
 }
 
 .fkai-highlight {
-  color: #00e5ff;
+  color: #c9a96e;
   font-weight: 600;
 }
 
@@ -497,7 +507,7 @@
   padding: 6px 12px;
   border-radius: 100px;
   border: 1px solid var(--fk-cyan-dim);
-  background: rgba(0, 229, 255, 0.04);
+  background: rgba(201, 169, 110, 0.04);
   color: var(--fk-cyan);
   font-family: inherit;
   font-size: 11.5px;
@@ -510,10 +520,10 @@
 }
 
 .fkai-chips button:hover:not(:disabled) {
-  background: rgba(0, 229, 255, 0.14);
+  background: rgba(201, 169, 110, 0.14);
   border-color: var(--fk-cyan);
   color: #fff;
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 10px rgba(201, 169, 110, 0.25);
   transform: translateY(-1px);
 }
 
@@ -538,7 +548,7 @@
   padding: 10px 14px;
   border-radius: 100px;
   border: 1px solid var(--fk-border-subtle);
-  background: #06080b;
+  background: #0a0906;
   color: var(--fk-text);
   font-family: inherit;
   font-size: 13.5px;
@@ -548,7 +558,7 @@
 
 .fkai-form input:focus {
   border-color: var(--fk-cyan);
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 10px rgba(201, 169, 110, 0.25);
 }
 
 .fkai-form input::placeholder {
@@ -561,7 +571,7 @@
   height: 40px;
   border-radius: 50%;
   border: 1px solid var(--fk-cyan);
-  background: radial-gradient(circle at 40% 40%, #00e5ff 0%, #0099b8 100%);
+  background: radial-gradient(circle at 40% 40%, #c9a96e 0%, #8a6d2f 100%);
   color: #05080c;
   font-size: 14px;
   font-weight: bold;
@@ -571,12 +581,12 @@
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   flex-shrink: 0;
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 12px rgba(201, 169, 110, 0.4);
 }
 
 .fkai-send-btn:hover:not(:disabled) {
   transform: scale(1.06);
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.65);
+  box-shadow: 0 0 18px rgba(201, 169, 110, 0.65);
 }
 
 .fkai-send-btn:disabled {
@@ -606,7 +616,7 @@
 .fkai-input-mic-btn:hover {
   transform: scale(1.08);
   border-color: var(--fk-cyan);
-  background: rgba(0, 229, 255, 0.12);
+  background: rgba(201, 169, 110, 0.12);
 }
 
 .fkai-input-mic-btn:active {
@@ -625,35 +635,60 @@
    MOBILE RESPONSIVENESS
    ========================================================================== */
 
-@media (max-width: 480px) {
-  .fkai-fab {
-    right: 16px;
-    bottom: 16px;
-    width: 60px;
-    height: 60px;
+@media (max-width: 640px) {
+  .fk-robot-wrap {
+    right: 8px;
+    /* Above the resume/socials row on phones so it never covers buttons */
+    bottom: 150px;
+    width: 110px;
+    height: 130px;
   }
-  .fkai-hint {
-    right: 16px;
-    bottom: 86px;
-    max-width: 220px;
+  .fk-robot-greeting {
+    max-width: 180px;
     font-size: 12px;
   }
   .fkai-panel {
+    left: 12px;
     right: 12px;
-    bottom: 84px;
-    width: calc(100vw - 24px);
-    height: calc(100vh - 100px);
-    max-height: 580px;
-    border-radius: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: 62vh;
+    height: 62dvh;
+    max-height: 62vh;
+    max-height: 62dvh;
+    border-radius: 18px 18px 14px 14px;
+  }
+  /* 16px input text prevents iOS auto-zoom; 44px targets for thumbs */
+  .fkai-form input {
+    font-size: 16px;
+  }
+  .fkai-chips button {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .fkai-send-btn,
+  .fkai-input-mic-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .fkai-icon-btn,
+  .fkai-speaker-btn {
+    width: 44px;
+    height: 44px;
   }
 }
 
 /* Prefers Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  .fkai-radar-ring,
+  .fk-robot-wrap,
+  .fk-robot-greeting,
+  .fk-robot-dim,
+  .fk-robot-spotlight,
   .fkai-dot,
   .fkai-typing i,
-  .fkai-jet-trail {
+  .fkai-cursor,
+  .fkai-mic-btn.mic-listening,
+  .fkai-input-mic-btn.active {
     animation: none;
   }
 }
@@ -677,10 +712,10 @@
   vertical-align: middle;
 }
 
-/* Streaming bubble gets a subtle cyan left-border glow while updating */
+/* Streaming bubble gets a subtle gold left-border glow while updating */
 .fkai-bubble.fkai-streaming {
   border-left: 2px solid var(--fk-cyan);
-  background: linear-gradient(135deg, #111c2a 0%, var(--fk-bubble-bot) 100%);
+  background: linear-gradient(135deg, #1c160e 0%, var(--fk-bubble-bot) 100%);
 }
 
 /* ==========================================================================

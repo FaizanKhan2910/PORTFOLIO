@@ -36,7 +36,7 @@ export default function Navbar() {
         padding: isMobile ? '16px 24px' : '20px 48px',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         background: scrolled ? 'rgba(12,12,14,0.85)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(20px)' : 'none',
+        backdropFilter: scrolled ? (isMobile ? 'blur(8px)' : 'blur(20px)') : 'none',
         borderBottom: scrolled ? '1px solid #C9A96E11' : '1px solid transparent',
         transition: 'all 0.4s ease',
       }}>
@@ -59,12 +59,16 @@ export default function Navbar() {
         </Link>
 
         {isMobile ? (
-          <button 
+          <button
             onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-haspopup="dialog"
             style={{
               background: 'none', border: 'none',
               color: '#C9A96E', fontSize: '24px',
-              padding: '8px', paddingRight: 0,
+              minWidth: '44px', minHeight: '44px',
+              display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
+              cursor: 'pointer',
             }}
           >
             ☰

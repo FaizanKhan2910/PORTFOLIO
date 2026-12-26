@@ -13,7 +13,7 @@ export function getFallbackAnswer(question: string): string {
 
   // Direct greetings
   if (words.length > 0 && words.length <= 3 && words.some((w) => GREETING_WORDS.includes(w))) {
-    return `Greetings! I am ${OWNER}'s official AI assistant. I am grounded directly in his verified resume. You can ask me about his 4× hackathon podium finishes (3 wins, 1 runner-up), featured projects like DENTRA and SigmaGPT, his technical stack, or his Healthrytix internship experience.`
+    return `Greetings! I am ${OWNER}'s official AI assistant. I am grounded directly in his verified resume. You can ask me about his 4× hackathon podium finishes (3 wins, 1 runner-up), featured projects like TRACE-DSA, DENTRA and SigmaGPT, his technical stack, or his Healthrytix internship experience.`
   }
 
   // Exact matches for predefined quick question buttons
@@ -24,7 +24,7 @@ export function getFallbackAnswer(question: string): string {
 
   if (q === "projects" || q.includes("what projects") || q.includes("top projects") || q.includes("featured projects")) {
     const entry = KNOWLEDGE_BASE.find((k) => k.id === "projects")
-    return entry ? entry.text : "Faizan's key projects include DENTRA (AI dental diagnostics with YOLOv8 & Llama-3), SigmaGPT (production AI SaaS with Stripe), an Airbnb Clone (MapLibre & MongoDB Atlas), and Green Density (GIS greenery explorer built during his Healthrytix internship)."
+    return entry ? entry.text : "Faizan's flagship project is TRACE-DSA (RAG over 69 DSA lectures — Qdrant, bge embeddings, Groq Llama-3.3-70B, timestamp-cited answers), followed by DENTRA (AI dental diagnostics with YOLOv8 & Llama-3), SigmaGPT (production AI SaaS with Stripe), an Airbnb Clone (MapLibre & MongoDB Atlas), and Green Density (GIS greenery explorer built during his Healthrytix internship)."
   }
 
   // Direct project lookup if a specific project was asked about

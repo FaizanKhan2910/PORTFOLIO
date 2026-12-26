@@ -2,10 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
 body {
   background-color: #000;
   color: #fff;
-  overflow-x: hidden;
+  /* Safety net only — individual overflow sources are fixed at the source.
+     clip (unlike hidden) creates no scroll container, so sticky positioning
+     in the hero keeps working. */
+  overflow-x: clip;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+/* Phones/tablets (<1024px): tone down expensive backdrop blurs.
+   Desktop (>=1024px) is untouched by this block. */
+@media (max-width: 1023px) {
+  [style*="backdrop-filter"] {
+    -webkit-backdrop-filter: blur(6px) !important;
+    backdrop-filter: blur(6px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: none;
+  }
 }
 
 .noise {

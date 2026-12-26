@@ -1,22 +1,31 @@
 "use client"
 
 // ai/AIAssistant.tsx
-// 3D AI Robot Assistant — streaming SSE responses, always-on voice + microphone.
+// Faizan's AI assistant — streaming SSE responses, voice + microphone.
+// The gold FK orb trigger stays hidden during the intro/hero and only
+// springs in after the intro finishes and the visitor scrolls past the hero.
 
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion, useAnimation } from "framer-motion"
+import dynamic from "next/dynamic"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import "./assistant.css"
 import {
   ASSISTANT_NAME,
   ASSISTANT_TAGLINE,
   GREETING,
-  HINTS,
-  INTRO_AUDIO_PATH,
-  JUMP_INTERVAL_MS,
   LIMITS,
-  QUICK_QUESTIONS,
 } from "./config"
 import { speakDeep, stopSpeaking } from "./voice"
+
+// Lazy-loaded so Three.js never slows down the intro or first paint.
+const RobotScene = dynamic(() => import("@/components/robot3d/RobotScene"), { ssr: false })
+
+const CHAT_CHIPS: { label: string; query: string }[] = [
+  { label: "Projects", query: "Tell me about Faizan's projects" },
+  { label: "Hackathons", query: "Tell me about Faizan's hackathon wins" },
+  { label: "Skills", query: "What is Faizan's technical skill stack?" },
+  { label: "Resume", query: "Can I download Faizan's resume?" },
+]
 
 interface Message {
   id: number
@@ -33,6 +42,8 @@ declare global {
     SpeechRecognition: any
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     webkitSpeechRecognition: any
+    /** Set by components/Loader.jsx once the intro finishes or is skipped. */
+    fkIntroDone?: boolean
   }
 }
 
@@ -127,60 +138,40 @@ function FormattedContent({ text, isStreaming }: { text: string; isStreaming?: b
   )
 }
 
-// 3D Robot Avatar Component
+// Robot face avatar (chat header + WebGL fallback) — a flat SVG echo of the
+// 3D robot: white/gold helmet, black visor, glowing amber eyes and smile.
 export function RobotAvatar({
-  size = 64,
-  isSmiling = false,
-  isJumping = false,
+  size = 56,
   className = "",
 }: {
   size?: number
-  isSmiling?: boolean
-  isJumping?: boolean
   className?: string
 }) {
   return (
     <div
-      className={`fkai-robot-3d ${isSmiling ? "smiling" : ""} ${className}`}
-      style={{
-        width: size,
-        height: size,
-        position: "relative",
-        borderRadius: "50%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-        userSelect: "none",
-      }}
+      className={`fkai-face ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
     >
-      {/* Outer dual-glow rim ring (cyan & gold) */}
-      <div className="fkai-rim-glow" />
-
-      {/* The 3D Robot Image */}
-      <img
-        src="/ai/robot-avatar.png"
-        alt="Faizan's 3D AI Robot Assistant"
-        className="fkai-robot-img"
-        style={{
-          width: "100%",
-          height: "100%",
-          borderRadius: "50%",
-          objectFit: "cover",
-          display: "block",
-        }}
-      />
-
-      {/* High jump exhaust trail */}
-      {isJumping && <div className="fkai-jet-trail" />}
-
-      {/* Smiling / Joyful sparkles */}
-      {isSmiling && (
-        <div className="fkai-smile-sparkle">
-          <span className="sparkle sparkle-1">✨</span>
-          <span className="sparkle sparkle-2">✨</span>
-        </div>
-      )}
+      <svg viewBox="0 0 100 100" width="100%" height="100%" role="presentation">
+        <defs>
+          <linearGradient id="fk-face-helmet" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f6efdd" />
+            <stop offset="0.55" stopColor="#d9c9a3" />
+            <stop offset="1" stopColor="#a8842f" />
+          </linearGradient>
+        </defs>
+        <line x1="63" y1="11" x2="72" y2="4" stroke="#8a6d2f" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="74" cy="4" r="4" fill="#ffb84d" />
+        <circle cx="8" cy="56" r="7" fill="#8a6d2f" />
+        <circle cx="92" cy="56" r="7" fill="#8a6d2f" />
+        <circle cx="50" cy="54" r="44" fill="url(#fk-face-helmet)" stroke="#c9a96e" strokeWidth="2" />
+        <ellipse cx="50" cy="55" rx="31" ry="24" fill="#070708" stroke="#c9a96e" strokeWidth="2" />
+        <ellipse cx="38" cy="43" rx="13" ry="6" fill="#ffffff" opacity="0.14" transform="rotate(-18 38 43)" />
+        <ellipse cx="39" cy="51" rx="4.6" ry="7" fill="#ffb84d" />
+        <ellipse cx="61" cy="51" rx="4.6" ry="7" fill="#ffb84d" />
+        <path d="M41 62 Q50 69 59 62" stroke="#ffb84d" strokeWidth="3" fill="none" strokeLinecap="round" />
+      </svg>
     </div>
   )
 }
@@ -192,7 +183,6 @@ export default function AIAssistant() {
   ])
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
-  const [hintIndex, setHintIndex] = useState(0)
 
   // Mic state for voice typing on chat bar
   const [micActive, setMicActive] = useState(false)
@@ -222,173 +212,132 @@ export default function AIAssistant() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const sendMessageRef = useRef<(text: string) => Promise<void>>(async () => {})
 
-  // Intro audio file (/audio/voice/intro.mp3)
-  const introAudioRef = useRef<HTMLAudioElement | null>(null)
-  const introPlayedRef = useRef(false)
-
-  // Animation states
-  const [stage, setStage] = useState<"center-growing" | "docking" | "docked">("center-growing")
-  const [isSmiling, setIsSmiling] = useState(false)
-  const [isJumping, setIsJumping] = useState(false)
+  // Visibility gates: the FAB only appears once the intro is over AND the
+  // visitor has scrolled ~80% past the hero. It hides again on scroll-up.
+  const [introDone, setIntroDone] = useState(false)
+  const [heroActive, setHeroActive] = useState(false)
+  const [robotMounted, setRobotMounted] = useState(false)
+  const [grandKey, setGrandKey] = useState(0)
+  const [reenterKey, setReenterKey] = useState(0)
+  const [spinKey, setSpinKey] = useState(0)
+  const [skipKey, setSkipKey] = useState(0)
+  const [entrancePlaying, setEntrancePlaying] = useState(false)
+  const [greeting, setGreeting] = useState(false)
+  const [webglFailed, setWebglFailed] = useState(false)
+  const [chatError, setChatError] = useState(false)
+  const grandPlayedRef = useRef(false)
+  const prevHeroActiveRef = useRef(false)
+  const focusTimerRef = useRef<number | null>(null)
+  const reduceMotion = useReducedMotion()
 
   const nextId = useRef(1)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const jumpControls = useAnimation()
-  const introControls = useAnimation()
 
-  // ── 1. INTRO ANIMATION (coordinated with Cinematic Loader on /) ──
+  // ── 1. INTRO GATE ──
+  // On the home page the Loader dispatches "fk-ai-intro-done" (and sets
+  // window.fkIntroDone) when the intro finishes naturally or is skipped.
+  // Other pages have no intro, so the gate opens immediately.
   useEffect(() => {
-    let isCancelled = false
-
-    const setInitialCenter = () => {
-      introControls.set({
-        position: "fixed",
-        top: "27%",
-        left: "50%",
-        x: "-50%",
-        y: "-50%",
-        scale: 0.15,
-        opacity: 0,
-        zIndex: 9999,
-      })
+    if (typeof window === "undefined") return
+    if (window.location.pathname !== "/") {
+      setIntroDone(true)
+      return
     }
+    if (window.fkIntroDone) {
+      setIntroDone(true)
+      return
+    }
+    const onDone = () => setIntroDone(true)
+    window.addEventListener("fk-ai-intro-done", onDone, { once: true })
+    return () => window.removeEventListener("fk-ai-intro-done", onDone)
+  }, [])
 
-    const runIntro = async () => {
-      setInitialCenter()
+  // ── 2. HERO/PORTRAIT VISIBILITY (IntersectionObserver + scroll fallback) ──
+  // The robot only lives on the home hero, where the particle portrait is.
+  // The scroll-based computation (same pattern Hero/ParticlePortrait use)
+  // backs up the observer, which does not fire reliably in some browsers.
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    if (window.location.pathname !== "/") return
+    const hero = document.getElementById("hero-wrapper")
+    if (!hero) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => setHeroActive(e.intersectionRatio > 0.12))
+      },
+      { threshold: [0, 0.05, 0.12, 0.2, 0.35, 0.5] }
+    )
+    observer.observe(hero)
 
-      await introControls.start({
-        scale: 1.45,
-        opacity: 1,
-        transition: { duration: 0.95, ease: [0.16, 1, 0.3, 1] },
-      })
+    let rafId = 0
+    const updateFromScroll = () => {
+      const rect = hero.getBoundingClientRect()
+      const visible = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0))
+      setHeroActive(rect.height > 0 && visible / rect.height > 0.12)
+    }
+    const onScroll = () => {
+      cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(updateFromScroll)
+    }
+    updateFromScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(rafId)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [])
 
-      if (isCancelled) return
+  // Mount the (lazy) 3D scene once the hero is on screen after the intro;
+  // it then stays mounted and is hidden/paused when the hero scrolls away.
+  useEffect(() => {
+    if (introDone && heroActive) setRobotMounted(true)
+  }, [introDone, heroActive])
 
-      await new Promise((r) => setTimeout(r, 450))
-      if (isCancelled) return
+  // ── 3. GRAND ENTRANCE — once per page load, ~800ms after intro done ──
+  useEffect(() => {
+    if (!introDone || !heroActive || grandPlayedRef.current) return
+    const timer = window.setTimeout(() => {
+      grandPlayedRef.current = true
+      setEntrancePlaying(true)
+      setGrandKey((k) => k + 1)
+    }, 800)
+    return () => window.clearTimeout(timer)
+  }, [introDone, heroActive])
 
-      setStage("docking")
-
-      const isMobile = typeof window !== "undefined" && window.innerWidth <= 480
-      const targetRight = isMobile ? 16 : 28
-      const targetBottom = isMobile ? 16 : 28
-
-      await introControls.start({
-        top: `calc(100% - ${targetBottom}px - 33px)`,
-        left: `calc(100% - ${targetRight}px - 33px)`,
-        scale: 0.85,
-        transition: {
-          duration: 1.15,
-          ease: [0.22, 1, 0.36, 1],
-        },
-      })
-
-      if (!isCancelled) {
-        setStage("docked")
+  // ── 4. HERO EXIT / RETURN — close chat + hide; short re-entry on return ──
+  useEffect(() => {
+    if (!introDone) return
+    if (!heroActive) {
+      if (prevHeroActiveRef.current) {
+        setOpen(false)
+        setGreeting(false)
+        stopSpeaking()
       }
+    } else if (!prevHeroActiveRef.current && grandPlayedRef.current) {
+      setReenterKey((k) => k + 1)
     }
+    prevHeroActiveRef.current = heroActive
+  }, [heroActive, introDone])
 
-    const isHome = typeof window !== "undefined" && window.location.pathname === "/"
-    if (!isHome) {
-      void runIntro()
-      return () => { isCancelled = true }
-    }
-
-    setInitialCenter()
-
-    const onEnter = () => {
-      if (!isCancelled) void runIntro()
-    }
-    const onSkip = () => {
-      if (!isCancelled) setStage("docked")
-    }
-
-    window.addEventListener("fk-ai-enter", onEnter, { once: true })
-    window.addEventListener("fk-ai-skip", onSkip, { once: true })
-
-    return () => {
-      isCancelled = true
-      window.removeEventListener("fk-ai-enter", onEnter)
-      window.removeEventListener("fk-ai-skip", onSkip)
-    }
-  }, [introControls])
-
-  // ── 2. HIGH JUMP ──
-  const triggerHighJump = useCallback(async () => {
-    if (open) return
-    setIsJumping(true)
-    setIsSmiling(false)
-
-    const jumpDistance = typeof window !== "undefined" ? window.innerHeight * 0.76 : 520
-
-    await jumpControls.start({
-      scaleX: 0.86,
-      scaleY: 1.18,
-      y: -jumpDistance * 0.25,
-      rotate: [0, 8, -8, 0],
-      transition: { duration: 0.28, ease: "easeOut" },
-    })
-
-    await jumpControls.start({
-      scaleX: 0.92,
-      scaleY: 1.2,
-      y: -jumpDistance,
-      rotate: [0, -12, 360],
-      transition: { duration: 0.85, ease: [0.18, 0.89, 0.32, 1] },
-    })
-
-    setIsSmiling(true)
-    await jumpControls.start({
-      scaleX: 1.05,
-      scaleY: 0.96,
-      y: -jumpDistance - 12,
-      transition: { duration: 0.35, ease: "easeInOut" },
-    })
-
-    await jumpControls.start({
-      scaleX: 0.9,
-      scaleY: 1.16,
-      y: 0,
-      transition: { duration: 0.65, ease: [0.65, 0.05, 0.85, 0.35] },
-    })
-
-    setIsJumping(false)
-
-    await jumpControls.start({
-      scaleX: [1.32, 0.94, 1.06, 1],
-      scaleY: [0.68, 1.12, 0.97, 1],
-      y: 0,
-      transition: { duration: 0.55, ease: "easeOut" },
-    })
-
-    setTimeout(() => {
-      setIsSmiling(false)
-    }, 3500)
-  }, [jumpControls, open])
-
-  // ── 3. PERIODIC HINTS & INITIAL JUMP ──
+  // Greeting bubble auto-hides after 6s
   useEffect(() => {
-    if (stage !== "docked") return
+    if (!greeting) return
+    const timer = window.setTimeout(() => setGreeting(false), 6000)
+    return () => window.clearTimeout(timer)
+  }, [greeting])
 
-    const initialJumpTimer = setTimeout(() => {
-      void triggerHighJump()
-    }, 6000)
+  const isVisible = introDone && heroActive
 
-    const hintTimer = setInterval(() => {
-      if (open) return
-      setHintIndex((prev) => (prev + 1) % HINTS.length)
-      void jumpControls.start({
-        y: [0, -16, 0, -6, 0],
-        transition: { duration: 0.75, ease: "easeOut" },
-      })
-    }, JUMP_INTERVAL_MS * 3)
-
+  // Clear the pending input-focus timer on unmount
+  useEffect(() => {
     return () => {
-      clearTimeout(initialJumpTimer)
-      clearInterval(hintTimer)
+      if (focusTimerRef.current) window.clearTimeout(focusTimerRef.current)
     }
-  }, [stage, triggerHighJump, jumpControls, open])
+  }, [])
 
   // ── 4. AUTO-SCROLL ──
   useEffect(() => {
@@ -522,10 +471,38 @@ export default function AIAssistant() {
       setOpen(false)
     } else {
       setOpen(true)
-      setIsSmiling(true)
-      setTimeout(() => inputRef.current?.focus(), 250)
+      setGreeting(false)
+      setChatError(false)
+      if (focusTimerRef.current) window.clearTimeout(focusTimerRef.current)
+      focusTimerRef.current = window.setTimeout(() => inputRef.current?.focus(), 250)
     }
   }, [open])
+
+  const openChat = useCallback(() => {
+    setOpen(true)
+    setGreeting(false)
+    setChatError(false)
+    if (focusTimerRef.current) window.clearTimeout(focusTimerRef.current)
+    focusTimerRef.current = window.setTimeout(() => inputRef.current?.focus(), 250)
+  }, [])
+
+  // Robot/hit-area activation: skip the entrance if it is playing,
+  // otherwise trigger the happy spin (chat opens when the spin completes).
+  const handleRobotActivate = useCallback(() => {
+    if (open) {
+      toggleOpen()
+      return
+    }
+    if (webglFailed) {
+      openChat()
+      return
+    }
+    if (entrancePlaying) {
+      setSkipKey((k) => k + 1)
+      return
+    }
+    setSpinKey((k) => k + 1)
+  }, [open, toggleOpen, webglFailed, entrancePlaying, openChat])
 
   // ── 7. SEND MESSAGE — streaming SSE consumer ──
   const sendMessage = useCallback(
@@ -549,6 +526,7 @@ export default function AIAssistant() {
       setMessages(updatedHistory)
       setInput("")
       setLoading(true)
+      setChatError(false)
 
       // Insert an empty streaming assistant bubble immediately
       const streamId = nextId.current++
@@ -625,7 +603,8 @@ export default function AIAssistant() {
         }
       } catch (err) {
         console.error("Streaming error:", err)
-        fullReply = "I experienced a network issue. Please ask again or email Faizan at fk6307672466@email.com."
+        fullReply = "I'm sorry — something went wrong on my end and I couldn't load that answer. Please try again, or email Faizan at fk6307672466@email.com."
+        setChatError(true)
         setMessages((prev) =>
           prev.map((m) =>
             m.id === streamId ? { ...m, content: fullReply } : m
@@ -650,80 +629,20 @@ export default function AIAssistant() {
     [messages, loading]
   )
 
+  const lastMessage = messages[messages.length - 1]
+  const robotState: "idle" | "thinking" | "answering" | "error" = chatError
+    ? "error"
+    : loading || (lastMessage?.streaming && !lastMessage.content)
+      ? "thinking"
+      : lastMessage?.streaming
+        ? "answering"
+        : "idle"
+
   // Keep ref in sync with latest sendMessage on every render
   sendMessageRef.current = sendMessage
 
   return (
     <div className="fkai-root">
-      {/* Intro Center Expansion Node */}
-      {stage !== "docked" && (
-        <motion.div
-          animate={introControls}
-          style={{
-            position: "fixed",
-            pointerEvents: "none",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {/* Restrained Cyan Energy Orb Aura */}
-            <motion.div
-              animate={{
-                scale: stage === "center-growing" ? [0.92, 1.12, 0.96] : 0.7,
-                opacity: stage === "center-growing" ? [0.45, 0.8, 0.5] : 0,
-              }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-              style={{
-                position: "absolute",
-                width: "148px",
-                height: "148px",
-                borderRadius: "50%",
-                background: "radial-gradient(circle, rgba(34, 211, 238, 0.26) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 72%)",
-                boxShadow: "0 0 42px rgba(34, 211, 238, 0.28), inset 0 0 24px rgba(34, 211, 238, 0.16)",
-                border: "1px solid rgba(56, 189, 248, 0.28)",
-                pointerEvents: "none",
-              }}
-            />
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-              style={{
-                position: "absolute",
-                width: "126px",
-                height: "126px",
-                borderRadius: "50%",
-                border: "1px dashed rgba(201, 169, 110, 0.32)",
-                opacity: stage === "center-growing" ? 0.7 : 0,
-                pointerEvents: "none",
-              }}
-            />
-            <RobotAvatar size={84} isSmiling={true} />
-          </div>
-        </motion.div>
-      )}
-
-      {/* Floating thought bubble hint */}
-      <AnimatePresence mode="wait">
-        {!open && stage === "docked" && (
-          <motion.button
-            key={hintIndex}
-            type="button"
-            className="fkai-hint"
-            onClick={toggleOpen}
-            initial={{ opacity: 0, y: 8, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.15 } }}
-            transition={{ duration: 0.28, ease: "easeOut" }}
-            aria-label="Invitation to chat with Faizan's AI assistant"
-          >
-            {isSmiling ? "Hello! 👋 I'm Faizan's AI — click me to chat! ✨" : HINTS[hintIndex]}
-          </motion.button>
-        )}
-      </AnimatePresence>
-
       {/* WhatsApp-inspired Sci-Fi Chat Panel */}
       <AnimatePresence>
         {open && (
@@ -731,14 +650,14 @@ export default function AIAssistant() {
             className="fkai-panel"
             role="dialog"
             aria-label={`${ASSISTANT_NAME} Chat Window`}
-            initial={{ opacity: 0, y: 22, scale: 0.92 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 22, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 22, scale: 0.92 }}
-            transition={{ type: "spring", stiffness: 340, damping: 28 }}
+            exit={reduceMotion ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, y: 22, scale: 0.92 }}
+            transition={reduceMotion ? { duration: 0.15 } : { type: "spring", stiffness: 340, damping: 28 }}
           >
             {/* Header */}
             <header className="fkai-head">
-              <RobotAvatar size={42} isSmiling={true} />
+              <RobotAvatar size={42} />
               <div className="fkai-title">
                 <strong>{ASSISTANT_NAME}</strong>
                 <span>
@@ -799,14 +718,14 @@ export default function AIAssistant() {
 
             {/* Predefined Quick Question Buttons */}
             <div className="fkai-chips" role="toolbar" aria-label="Predefined questions">
-              {QUICK_QUESTIONS.map((q) => (
+              {CHAT_CHIPS.map((chip) => (
                 <button
-                  key={q}
+                  key={chip.label}
                   type="button"
                   disabled={loading}
-                  onClick={() => void sendMessage(q)}
+                  onClick={() => void sendMessage(chip.query)}
                 >
-                  {q}
+                  {chip.label}
                 </button>
               ))}
             </div>
@@ -860,27 +779,60 @@ export default function AIAssistant() {
         )}
       </AnimatePresence>
 
-      {/* Floating Robot Trigger FAB */}
-      {stage === "docked" && (
-        <motion.button
-          type="button"
-          className="fkai-fab"
-          aria-label={open ? "Close assistant" : "Open AI assistant"}
-          title={open ? "Close chat" : "Ask Faizan's AI"}
-          onClick={toggleOpen}
-          animate={jumpControls}
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.94 }}
-        >
-          {open ? (
-            <span className="fkai-fab-close">✕</span>
-          ) : (
+      {/* 3D robot — mounted lazily after the intro on the hero only;
+          hidden (and rendering paused) when the hero scrolls away */}
+      {robotMounted && (
+        <>
+          {entrancePlaying && (
             <>
-              <div className="fkai-radar-ring" />
-              <RobotAvatar size={66} isSmiling={isSmiling} isJumping={isJumping} />
+              <div className="fk-robot-dim" aria-hidden="true" />
+              <div className="fk-robot-spotlight" aria-hidden="true" />
             </>
           )}
-        </motion.button>
+          <div
+            className={`fk-robot-wrap${isVisible ? "" : " is-hidden"}${open ? " is-open" : ""}`}
+          >
+            {webglFailed ? (
+              <button
+                type="button"
+                className="fkai-fab-fallback"
+                aria-label={open ? "Close Faizan's AI assistant" : "Open Faizan's AI assistant"}
+                title={open ? "Close chat" : "Ask Faizan's AI"}
+                onClick={handleRobotActivate}
+              >
+                {open ? <span className="fkai-fab-close">✕</span> : <RobotAvatar size={56} />}
+              </button>
+            ) : (
+              <>
+                <RobotScene
+                  active={isVisible}
+                  entranceKey={grandKey}
+                  reenterKey={reenterKey}
+                  spinKey={spinKey}
+                  skipKey={skipKey}
+                  robotState={robotState}
+                  reducedMotion={reduceMotion}
+                  onGreeting={() => setGreeting(true)}
+                  onEntered={() => setEntrancePlaying(false)}
+                  onSpinComplete={openChat}
+                  onFail={() => setWebglFailed(true)}
+                />
+                <button
+                  type="button"
+                  className="fk-robot-hitarea"
+                  aria-label={open ? "Close Faizan's AI assistant" : "Open Faizan's AI assistant"}
+                  title={open ? "Close chat" : "Ask Faizan's AI"}
+                  onClick={handleRobotActivate}
+                />
+              </>
+            )}
+            {greeting && !open && isVisible && (
+              <div className="fk-robot-greeting" role="status">
+                Hi! I&apos;m Faizan&apos;s AI — ask me anything.
+              </div>
+            )}
+          </div>
+        </>
       )}
     </div>
   )

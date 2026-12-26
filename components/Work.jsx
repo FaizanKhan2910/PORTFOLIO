@@ -3,11 +3,51 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useIsMobile } from '../hooks/useIsMobile'
 import ProjectCloud from './ProjectCloud'
+import TracePipeline from './TracePipeline'
 import { sound } from '../utils/sound'
 
-export const FIVE_PROJECTS = [
+export const PROJECTS = [
   {
     num: '01',
+    name: 'TRACE-DSA',
+    sub: 'AI / RAG Engineering',
+    category: 'Flagship · AI / RAG Engineering',
+    headline: 'Lecture-Grounded RAG Over 79.6 Hours of DSA — Answers With Timestamps',
+    tags: ['RAG', 'Qdrant', 'BAAI/bge-small-en-v1.5', 'Groq · Llama-3.3-70B', 'Next.js', 'Three.js', 'Whisper', 'fastembed'],
+    desc: "An AI-powered learning and retrieval system over Kunal Kushwaha's 69-lecture Java + DSA course. Semantic search retrieves transcript passages from Qdrant; an LLM synthesizes answers grounded only in those excerpts — cited [1..n] and linked to the exact lecture timestamp.",
+    problemSolved: 'Finding one explanation inside 79.6 hours of lectures meant scrubbing through videos — TRACE retrieves the relevant passage and the exact second instead.',
+    targetAudience: 'DSA learners revising concepts, interview-prep students & self-learners',
+    capabilities: [
+      'Semantic search over 7,055 indexed transcript passages · 69 lectures · 79.6 hrs',
+      'Answers synthesized only from retrieved excerpts — cited [n], or “not covered” instead of guessing',
+      'Deep Research mode: a question is decomposed into 2–4 sub-queries, then retrieval is merged',
+      'Every source opens the lecture at its exact timestamp inside the workbench',
+    ],
+    award: 'Flagship Project',
+    flagship: true,
+    link: 'https://github.com/FaizanKhan2910/TRACE-DSA',
+    live: 'https://trace-kunal-kushwaha.vercel.app/',
+    image: '/images/projects/trace-dsa.jpg',
+    year: '2026',
+    accent: '#E5A97B',
+    metrics: '7,055 Vectors · 69 Lectures · 79.6 Hours',
+    pipeline: [
+      { title: 'INGEST', detail: '69 lectures · 79.6 hrs', meta: 'Kunal Kushwaha · Java + DSA' },
+      { title: 'TRANSCRIBE', detail: 'Captions + Whisper', meta: 'quality-scored · gaps backfilled' },
+      { title: 'EMBED', detail: 'BAAI/bge-small-en-v1.5', meta: 'chunked · 384-dim vectors' },
+      { title: 'INDEX', detail: 'Qdrant · cosine', meta: '7,055 transcript passages' },
+      { title: 'RETRIEVE', detail: 'Semantic search', meta: '+ deep sub-query expansion' },
+      { title: 'ANSWER', detail: 'Llama-3.3-70B via Groq', meta: 'grounded · cited [n] · timestamped' },
+    ],
+    results: [
+      { label: 'Indexed Passages', value: '7,055' },
+      { label: 'Lectures Indexed', value: '69' },
+      { label: 'Course Content', value: '79.6 hrs' },
+      { label: 'Embedding', value: '384-dim' },
+    ],
+  },
+  {
+    num: '02',
     name: 'DENTRA',
     sub: 'DentalVision AI Diagnostics',
     category: 'AI Diagnostics Platform',
@@ -36,7 +76,7 @@ export const FIVE_PROJECTS = [
     ],
   },
   {
-    num: '02',
+    num: '03',
     name: 'SigmaGPT',
     sub: 'AI-Powered SaaS Platform',
     category: 'Production SaaS',
@@ -65,7 +105,7 @@ export const FIVE_PROJECTS = [
     ],
   },
   {
-    num: '03',
+    num: '04',
     name: 'Wanderlust',
     sub: 'Travel & Accommodation Marketplace',
     category: 'Travel Marketplace',
@@ -94,7 +134,7 @@ export const FIVE_PROJECTS = [
     ],
   },
   {
-    num: '04',
+    num: '05',
     name: 'NEXUS AUTHENTICATION',
     sub: 'Multimodal Biometric Security',
     category: 'Cybersecurity & Biometrics',
@@ -123,7 +163,7 @@ export const FIVE_PROJECTS = [
     ],
   },
   {
-    num: '05',
+    num: '06',
     name: 'AI Code Analyser',
     sub: 'AST Debugger & Complexity Engine',
     category: 'Developer Tools & AI',
@@ -293,6 +333,8 @@ function TimelineItem({ project, index, isMobile, isActive }) {
           background: '#0B0B0D',
           border: isHovered
             ? '1px solid rgba(229, 169, 123, 0.65)'
+            : project.flagship
+            ? '1px solid rgba(229, 169, 123, 0.45)'
             : '1px solid rgba(229, 169, 123, 0.22)',
           boxShadow: isHovered
             ? '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 32px rgba(229, 169, 123, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.12)'
@@ -329,6 +371,8 @@ function TimelineItem({ project, index, isMobile, isActive }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: isMobile ? 'wrap' : 'nowrap',
+            rowGap: '6px',
             paddingBottom: '12px',
             marginBottom: '12px',
             borderBottom: '1px solid rgba(229, 169, 123, 0.12)',
@@ -365,7 +409,8 @@ function TimelineItem({ project, index, isMobile, isActive }) {
                   border: '1px solid rgba(229, 169, 123, 0.28)',
                 }}
               >
-                🏆 {project.award}
+                {project.flagship ? '◆ ' : '🏆 '}
+                {project.award}
               </span>
             )}
             <span
@@ -426,7 +471,7 @@ function TimelineItem({ project, index, isMobile, isActive }) {
           style={{
             position: 'relative',
             width: '100%',
-            aspectRatio: '16 / 9',
+            aspectRatio: project.pipeline ? 'auto' : '16 / 9',
             borderRadius: '8px',
             overflow: 'hidden',
             background: '#121216',
@@ -435,34 +480,78 @@ function TimelineItem({ project, index, isMobile, isActive }) {
             boxShadow: '0 8px 24px rgba(0, 0, 0, 0.65)',
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={project.image}
-            alt={`${project.name} - ${project.sub}`}
-            loading="lazy"
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
-              transform: isHovered ? 'scale(1.05)' : 'scale(1)',
-              transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-          />
+          {project.pipeline ? (
+            <>
+              {/* Project artwork as the 16:9 thumbnail (like every other project),
+                  with the pipeline diagram stacked below it */}
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  aspectRatio: '16 / 9',
+                  overflow: 'hidden',
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={project.image}
+                  alt={`${project.name} - ${project.sub}`}
+                  loading="lazy"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    display: 'block',
+                    transform: isHovered ? 'scale(1.05)' : 'scale(1)',
+                    transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                />
+                <div
+                  aria-hidden
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      'linear-gradient(to top, rgba(11, 11, 13, 0.8) 0%, rgba(11, 11, 13, 0.1) 40%, transparent 100%)',
+                    pointerEvents: 'none',
+                  }}
+                />
+              </div>
+              <TracePipeline steps={project.pipeline} isMobile={isMobile} isHovered={isHovered} />
+            </>
+          ) : (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={project.image}
+                alt={`${project.name} - ${project.sub}`}
+                loading="lazy"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  transform: isHovered ? 'scale(1.05)' : 'scale(1)',
+                  transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                }}
+              />
 
-          {/* Subtle bottom gradient shadow */}
-          <div
-            aria-hidden
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background:
-                'linear-gradient(to top, rgba(11, 11, 13, 0.8) 0%, rgba(11, 11, 13, 0.1) 40%, transparent 100%)',
-              pointerEvents: 'none',
-            }}
-          />
+              {/* Subtle bottom gradient shadow */}
+              <div
+                aria-hidden
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background:
+                    'linear-gradient(to top, rgba(11, 11, 13, 0.8) 0%, rgba(11, 11, 13, 0.1) 40%, transparent 100%)',
+                  pointerEvents: 'none',
+                }}
+              />
+            </>
+          )}
 
-          {/* Metric Badge Overlay */}
+          {/* Metric Badge Overlay (hidden over the pipeline grid on mobile) */}
+          {!(project.pipeline && isMobile) && (
           <div
             style={{
               position: 'absolute',
@@ -494,6 +583,7 @@ function TimelineItem({ project, index, isMobile, isActive }) {
               {project.metrics}
             </span>
           </div>
+          )}
         </div>
 
         {/* Project Description */}
@@ -975,7 +1065,7 @@ export default function Work() {
 
         {/* List of Alternating Projects with Opposite-Side Clouds */}
         <div style={{ position: 'relative', zIndex: 6 }}>
-          {FIVE_PROJECTS.map((project, idx) => (
+          {PROJECTS.map((project, idx) => (
             <TimelineItem
               key={project.name}
               project={project}
