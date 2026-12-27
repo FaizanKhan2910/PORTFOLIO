@@ -180,7 +180,7 @@ export const PROJECTS = [
     ],
     award: '1st Place · CODEFORGE 2K25',
     link: 'https://github.com/FaizanKhan2910/AI_CODE_ANALYZER',
-    live: 'https://code-jss-1.onrender.com',
+    live: 'https://ai-code-analyser.onrender.com',
     image: '/images/projects/ai_code_analyzer.jpg',
     year: '2025',
     accent: '#E5A97B',

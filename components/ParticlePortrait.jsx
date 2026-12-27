@@ -213,9 +213,15 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       const data = octx.getImageData(0, 0, imgW, imgH).data
 
       const isMob = width < 768
-      const tgtH = isMob ? Math.min(height * 0.72, 520) : Math.min(height * 0.92, 880)
+      // Keep portrait clear of the fixed header and fit within the visible hero area.
+      const headerSpace = isMob ? 96 : 110 // header bottom + 32px gap
+      const availableH = Math.max(320, height - headerSpace - 8)
+      const tgtH = isMob
+        ? Math.min(height * 0.8, 620, availableH)
+        : Math.min(availableH, 1100)
       const tgtW = tgtH * aspect
       const maxCount = isMob ? CONFIG.COUNT_MOBILE : CONFIG.COUNT
+      stateRef.current.portraitLayout = { tgtH, headerSpace }
 
       const gc = new THREE.Color(CONFIG.GOLD_COLOR)
       const goldR = gc.r, goldG = gc.g, goldB = gc.b
@@ -856,7 +862,21 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       portraitGroup.rotation.y = tiltX * maxTiltRad * tiltInfluence
       portraitGroup.rotation.x = -tiltY * maxTiltRad * tiltInfluence
       portraitGroup.position.x = tiltX * CONFIG.SHIFT_MAX_PX * tiltInfluence
-      portraitGroup.position.y = ((window.innerWidth < 768 ? 0 : -height * 0.03) - tiltY * CONFIG.SHIFT_MAX_PX) * tiltInfluence
+      // Position portrait so its top sits >=32px below the header, and cap height to
+      // available viewport space (no bottom crop / no top clip on short laptops).
+      const layout = st.portraitLayout
+      let baseY = 0
+      if (window.innerWidth < 768) {
+        baseY = 0
+      } else if (layout) {
+        const topScreen = layout.headerSpace
+        const topWorldFromCenter = height / 2 - topScreen
+        // place portrait top at topScreen: topWorld = tgtH/2 + baseY = topWorldFromCenter
+        baseY = topWorldFromCenter - layout.tgtH / 2
+      } else {
+        baseY = Math.max(height * 0.07, 120)
+      }
+      portraitGroup.position.y = (baseY - tiltY * CONFIG.SHIFT_MAX_PX) * tiltInfluence
 
       // Update Shader Uniforms
       if (pointsMat) {
@@ -934,7 +954,7 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       if (wireMat) wireMat.dispose()
       renderer.dispose()
     }
-  }, [isMobile])
+  }, [isMobile, skipIntroAssembly])
 
   // Helper smoothstep for JS
   function smoothstep(min, max, value) {

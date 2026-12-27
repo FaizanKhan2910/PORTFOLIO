@@ -1706,13 +1706,13 @@ export default function AlgorithmVisualizer() {
         </div>
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @media (max-width: 960px) {
           .dsa-dashboard-grid {
             grid-template-columns: 1fr !important;
           }
         }
-      `}</style>
+      ` }} />
     </section>
   )
 }

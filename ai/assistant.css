@@ -9,10 +9,11 @@
   --fk-cyan-subtle: rgba(201, 169, 110, 0.08);
   --fk-gold: #c9a96e;
   --fk-fab-size: 56px;
-  --fk-fab-edge: 8px;
-  --fk-robot-w: 220px;
-  --fk-robot-h: 260px;
-  --fk-robot-bottom: 6px;
+  --fk-fab-edge: 20px;
+  --fk-robot-w: 118px;
+  --fk-robot-h: 148px;
+  --fk-robot-bottom: 18px;
+  --fk-footer-lift: 0px;
   --fk-bg-panel: #100e0a;
   --fk-bg-chat: #0b0a08;
   --fk-bubble-bot: #171310;
@@ -69,14 +70,15 @@
 
 .fk-robot-wrap {
   position: fixed;
-  right: var(--fk-fab-edge);
-  bottom: var(--fk-robot-bottom);
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(var(--fk-robot-bottom) + var(--fk-footer-lift, 0px) + env(safe-area-inset-bottom, 0px));
   width: var(--fk-robot-w);
   height: var(--fk-robot-h);
   z-index: 9997;
   pointer-events: none;
-  transition: opacity 0.45s ease, visibility 0.45s ease;
-  animation: fk-robot-in 0.5s ease both;
+  transition: opacity 0.45s ease, visibility 0.45s ease, bottom 0.25s ease;
+  animation: fk-rocket-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
 }
 
 .fk-robot-wrap.is-hidden {
@@ -84,9 +86,53 @@
   visibility: hidden;
 }
 
-@keyframes fk-robot-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* Rocket entry: flies in from the left, arcs, then settles in the corner permanently */
+@keyframes fk-rocket-in {
+  0% {
+    opacity: 0;
+    transform: translate(-110vw, 30vh) scale(0.55) rotate(-18deg);
+    filter: drop-shadow(0 0 0 rgba(255,170,60,0));
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: translate(-28vw, -10vh) scale(0.95) rotate(-8deg);
+    filter: drop-shadow(-18px 10px 18px rgba(255,170,60,0.55));
+  }
+  78% {
+    transform: translate(10px, -8px) scale(1.04) rotate(3deg);
+    filter: drop-shadow(-10px 6px 12px rgba(255,170,60,0.25));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 0 rgba(255,170,60,0));
+  }
+}
+
+/* small rocket trail during entry */
+.fk-robot-wrap::before {
+  content: '';
+  position: absolute;
+  right: 60%;
+  top: 55%;
+  width: 90px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,210,120,0.0), rgba(255,170,60,0.55), rgba(255,120,40,0.0));
+  filter: blur(4px);
+  opacity: 0;
+  transform-origin: right center;
+  animation: fk-rocket-trail 1.4s ease-out both;
+  pointer-events: none;
+}
+@keyframes fk-rocket-trail {
+  0% { opacity: 0; transform: scaleX(0.2) translateX(0); }
+  20% { opacity: 0.9; transform: scaleX(1) translateX(-10px); }
+  60% { opacity: 0.7; transform: scaleX(1.2) translateX(-6px); }
+  100% { opacity: 0; transform: scaleX(0.4) translateX(0); }
 }
 
 .fk-robot-canvas-wrap {
@@ -221,16 +267,11 @@
 
 .fkai-panel {
   position: fixed;
-  right: var(--fk-fab-edge);
-  /* Anchored at the robot's own corner slot so the panel opens over
-     (covering) the robot instead of floating above it. Closing the
-     panel reveals the robot in exactly the same spot. */
-  bottom: var(--fk-robot-bottom);
+  right: 20px;
+  bottom: calc(20px + var(--fk-footer-lift, 0px));
   z-index: 9999;
-  width: min(390px, calc(100vw - 32px));
-  /* Same height as the robot stage: the panel exactly covers the robot's
-     slot and never extends above it. Mobile overrides with a bottom sheet. */
-  height: var(--fk-robot-h);
+  width: min(400px, calc(100vw - 32px));
+  height: min(600px, calc(100dvh - 120px));
   display: flex;
   flex-direction: column;
   background: var(--fk-bg-panel);
@@ -241,16 +282,18 @@
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   transform-origin: bottom right;
+  overscroll-behavior: contain;
 }
 
-/* Header */
+/* Header (compact) */
 .fkai-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 10px 14px;
   background: rgba(9, 12, 17, 0.96);
   border-bottom: 1px solid var(--fk-border-subtle);
+  flex-shrink: 0;
 }
 
 .fkai-title {
@@ -332,7 +375,9 @@
 /* Messages area with micro-dot wallpaper */
 .fkai-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 14px;
   display: flex;
   flex-direction: column;
@@ -374,7 +419,7 @@
   position: relative;
   max-width: 86%;
   padding: 12px 16px 10px;
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.6;
   white-space: pre-wrap;
   word-wrap: break-word;
@@ -384,17 +429,17 @@
 }
 
 .fkai-assistant .fkai-bubble {
-  background: var(--fk-bubble-bot);
-  border: 1px solid var(--fk-border-subtle);
+  background: #1a1612;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-top-left-radius: 3px;
-  color: var(--fk-text);
+  color: #F5F1E8;
 }
 
 .fkai-user .fkai-bubble {
-  background: linear-gradient(135deg, #2b2113 0%, #1d160b 100%);
-  border: 1px solid var(--fk-cyan-dim);
+  background: linear-gradient(135deg, #332815 0%, #221a0d 100%);
+  border: 1px solid rgba(212, 175, 55, 0.35);
   border-top-right-radius: 3px;
-  color: #f6ecd7;
+  color: #FBF5E6;
   box-shadow: 0 4px 16px rgba(201, 169, 110, 0.12);
 }
 
@@ -496,6 +541,7 @@
   background: rgba(13, 16, 23, 0.95);
   border-top: 1px solid var(--fk-border-subtle);
   scrollbar-width: none;
+  flex-shrink: 0;
 }
 
 .fkai-chips::-webkit-scrollbar {
@@ -540,6 +586,7 @@
   padding: 10px 12px 12px;
   background: rgba(9, 12, 17, 0.98);
   border-top: 1px solid var(--fk-border-subtle);
+  flex-shrink: 0;
 }
 
 .fkai-form input {
@@ -637,26 +684,23 @@
 
 @media (max-width: 640px) {
   .fk-robot-wrap {
-    right: 8px;
-    /* Above the resume/socials row on phones so it never covers buttons */
-    bottom: 150px;
-    width: 110px;
-    height: 130px;
+    right: 10px;
+    bottom: calc(10px + var(--fk-footer-lift, 0px) + env(safe-area-inset-bottom, 0px));
+    width: 96px;
+    height: 120px;
   }
   .fk-robot-greeting {
     max-width: 180px;
     font-size: 12px;
   }
   .fkai-panel {
-    left: 12px;
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    width: auto;
-    height: 62vh;
-    height: 62dvh;
-    max-height: 62vh;
-    max-height: 62dvh;
-    border-radius: 18px 18px 14px 14px;
+    left: auto;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: min(400px, calc(100vw - 32px));
+    height: min(600px, calc(100dvh - 100px));
+    max-height: calc(100dvh - 32px);
+    border-radius: 18px;
   }
   /* 16px input text prevents iOS auto-zoom; 44px targets for thumbs */
   .fkai-form input {
@@ -681,6 +725,7 @@
 /* Prefers Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .fk-robot-wrap,
+  .fk-robot-wrap::before,
   .fk-robot-greeting,
   .fk-robot-dim,
   .fk-robot-spotlight,
@@ -689,7 +734,8 @@
   .fkai-cursor,
   .fkai-mic-btn.mic-listening,
   .fkai-input-mic-btn.active {
-    animation: none;
+    animation: none !important;
+    transition: none !important;
   }
 }
 

@@ -470,7 +470,7 @@ export default function Hero({ isLoaded = true }) {
                 right: '80px',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                textAlign: 'right',
+                textAlign: 'left',
                 zIndex: 10,
                 maxWidth: '380px',
                 pointerEvents: 'none',
@@ -523,33 +523,6 @@ export default function Hero({ isLoaded = true }) {
               </div>
             </div>
 
-            {/* Resume button */}
-            <a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => sound.playButtonClick()}
-              style={{
-                position: 'absolute',
-                bottom: '40px',
-                right: '80px',
-                fontFamily: 'var(--font-space)',
-                fontSize: '11px',
-                letterSpacing: '2px',
-                color: '#7A7572',
-                textDecoration: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                transition: 'color 0.3s',
-                zIndex: 10,
-                opacity: Math.max(0, 1 - scrollProgress * 3.5),
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#C9A96E')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#7A7572')}
-            >
-              RESUME ↗
-            </a>
 
             {/* Scroll indicator */}
             <div
@@ -578,10 +551,10 @@ export default function Hero({ isLoaded = true }) {
           </>
         )}
 
-        <style>{`
+        <style dangerouslySetInnerHTML={{ __html: `
           @keyframes blink { 50% { opacity: 0; } }
           @keyframes scrollPulse { 0%,100%{opacity:0.3}50%{opacity:1} }
-        `}</style>
+        ` }} />
 
         {/* Subtle grid pattern */}
         <div

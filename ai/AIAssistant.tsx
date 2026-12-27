@@ -6,6 +6,7 @@
 // springs in after the intro finishes and the visitor scrolls past the hero.
 
 import React, { useCallback, useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import dynamic from "next/dynamic"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import "./assistant.css"
@@ -225,10 +226,29 @@ export default function AIAssistant() {
   const [greeting, setGreeting] = useState(false)
   const [webglFailed, setWebglFailed] = useState(false)
   const [chatError, setChatError] = useState(false)
+  const [portalReady, setPortalReady] = useState(false)
+  const [footerLift, setFooterLift] = useState(0)
   const grandPlayedRef = useRef(false)
   const prevHeroActiveRef = useRef(false)
   const focusTimerRef = useRef<number | null>(null)
   const reduceMotion = useReducedMotion()
+
+  useEffect(() => { setPortalReady(true) }, [])
+
+  // Move robot above footer when footer is visible
+  useEffect(() => {
+    const footer = document.querySelector('footer')
+    if (!footer) return
+    const update = () => {
+      const r = footer.getBoundingClientRect()
+      const overlap = Math.max(0, window.innerHeight - r.top)
+      setFooterLift(overlap)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+  }, [])
 
   const nextId = useRef(1)
   const listRef = useRef<HTMLDivElement>(null)
@@ -291,33 +311,26 @@ export default function AIAssistant() {
     }
   }, [])
 
-  // Mount the (lazy) 3D scene once the hero is on screen after the intro;
-  // it then stays mounted and is hidden/paused when the hero scrolls away.
+  // Mount the (lazy) 3D scene once intro is done; keep it visible on every section.
   useEffect(() => {
-    if (introDone && heroActive) setRobotMounted(true)
-  }, [introDone, heroActive])
+    if (introDone) setRobotMounted(true)
+  }, [introDone])
 
   // ── 3. GRAND ENTRANCE — once per page load, ~800ms after intro done ──
   useEffect(() => {
-    if (!introDone || !heroActive || grandPlayedRef.current) return
+    if (!introDone || grandPlayedRef.current) return
     const timer = window.setTimeout(() => {
       grandPlayedRef.current = true
       setEntrancePlaying(true)
       setGrandKey((k) => k + 1)
     }, 800)
     return () => window.clearTimeout(timer)
-  }, [introDone, heroActive])
+  }, [introDone])
 
-  // ── 4. HERO EXIT / RETURN — close chat + hide; short re-entry on return ──
+  // ── 4. Keep robot visible across sections (no hide on hero exit). ──
   useEffect(() => {
     if (!introDone) return
-    if (!heroActive) {
-      if (prevHeroActiveRef.current) {
-        setOpen(false)
-        setGreeting(false)
-        stopSpeaking()
-      }
-    } else if (!prevHeroActiveRef.current && grandPlayedRef.current) {
+    if (heroActive && !prevHeroActiveRef.current && grandPlayedRef.current) {
       setReenterKey((k) => k + 1)
     }
     prevHeroActiveRef.current = heroActive
@@ -330,7 +343,7 @@ export default function AIAssistant() {
     return () => window.clearTimeout(timer)
   }, [greeting])
 
-  const isVisible = introDone && heroActive
+  const isVisible = introDone
 
   // Clear the pending input-focus timer on unmount
   useEffect(() => {
@@ -641,8 +654,8 @@ export default function AIAssistant() {
   // Keep ref in sync with latest sendMessage on every render
   sendMessageRef.current = sendMessage
 
-  return (
-    <div className="fkai-root">
+  const ui = (
+    <div className="fkai-root" style={{ ["--fk-footer-lift" as any]: `${footerLift}px` }}>
       {/* WhatsApp-inspired Sci-Fi Chat Panel */}
       <AnimatePresence>
         {open && (
@@ -836,4 +849,6 @@ export default function AIAssistant() {
       )}
     </div>
   )
+
+  return portalReady ? createPortal(ui, document.body) : null
 }

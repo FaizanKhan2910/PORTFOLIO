@@ -46,3 +46,13 @@ video {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Reserve a small right gutter so the fixed robot never covers text/buttons (desktop). */
+@media (min-width: 1024px) {
+  section:not(#hero-wrapper) {
+    padding-right: 96px;
+  }
+  footer {
+    padding-right: 96px;
+  }
+}

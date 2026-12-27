@@ -135,7 +135,7 @@ export default function Contact() {
                 boxShadow: '0 0 8px #3fb950',
                 animation: 'glow 2s ease infinite',
               }} />
-              <style>{`@keyframes glow { 0%,100%{opacity:1}50%{opacity:0.4} }`}</style>
+              <style dangerouslySetInnerHTML={{ __html: `@keyframes glow { 0%,100%{opacity:1}50%{opacity:0.4} }` }} />
               <span style={{ fontFamily: 'var(--font-space)', fontSize: '11px', letterSpacing: '2px', color: '#3fb950', textTransform: 'uppercase' }}>
                 Open to internships · Summer 2027
               </span>

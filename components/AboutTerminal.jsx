@@ -360,7 +360,7 @@ export default function AboutTerminal() {
         )}
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .term-cursor {
           display: inline-block;
           width: 8px;
@@ -371,7 +371,7 @@ export default function AboutTerminal() {
           animation: termBlink 1s step-end infinite;
         }
         @keyframes termBlink { 50% { opacity: 0; } }
-      `}</style>
+      ` }} />
     </div>
   )
 }

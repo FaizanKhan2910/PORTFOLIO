@@ -94,14 +94,14 @@ export default function Cursor() {
           transition: 'width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease',
         }}
       />
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .cursor-ring.hovering {
           width: 48px !important;
           height: 48px !important;
           border-color: #C9A96E !important;
           background: rgba(201, 169, 110, 0.1) !important;
         }
-      `}</style>
+      ` }} />
     </>
   )
 }

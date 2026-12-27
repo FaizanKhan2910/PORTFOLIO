@@ -666,7 +666,7 @@ export default function ToolsOrbit({ isMobile = false }: ToolsOrbitProps) {
       </div>
 
       {/* Embedded CSS for 60fps orbits, upright counter-rotations, and pausing on hover */}
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .orbit-stage {
           --s: 520px;
         }
@@ -755,7 +755,7 @@ export default function ToolsOrbit({ isMobile = false }: ToolsOrbitProps) {
         .aurora-blob-2 {
           animation: aurora-float-2 22s ease-in-out infinite alternate;
         }
-      `}</style>
+      ` }} />
     </div>
   )
 }

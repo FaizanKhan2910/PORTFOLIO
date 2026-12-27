@@ -373,9 +373,9 @@ export default function About() {
         ))}
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes blink { 50% { opacity: 0; } }
-      `}</style>
+      ` }} />
     </section>
   )
 }
