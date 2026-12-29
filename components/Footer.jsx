@@ -13,7 +13,7 @@ export default function Footer() {
       alignItems: 'center', 
       justifyContent: isMobile ? 'center' : 'space-between',
       gap: isMobile ? '16px' : '0',
-      background: '#0C0C0E',
+      background: 'linear-gradient(to bottom, rgba(5,4,3,0.55), rgba(3,2,1,0.88))',
     }}>
       <div style={{ fontFamily: 'var(--font-space)', fontSize: '18px', fontWeight: 700, color: '#C9A96E', letterSpacing: '-0.5px' }}>
         FK

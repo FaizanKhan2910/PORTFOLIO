@@ -51,12 +51,14 @@ export default function Hero({ isLoaded = true }) {
   const [roleIndex, setRoleIndex] = useState(0)
   const [displayed, setDisplayed] = useState('')
   const [deleting, setDeleting] = useState(false)
-  const [scrollProgress, setScrollProgress] = useState(0)
-
   const isMobile = useIsMobile()
   const wrapperRef = useRef(null)
   const leftNameRef = useRef(null)
   const rightRoleRef = useRef(null)
+  // Scroll-driven fades write directly to the DOM (no per-frame React state)
+  const mobileContentRef = useRef(null)
+  const socialSidebarRef = useRef(null)
+  const scrollHintRef = useRef(null)
 
   // Typewriter effect for roles
   useEffect(() => {
@@ -89,7 +91,16 @@ export default function Hero({ isLoaded = true }) {
         const totalScroll = rect.height - window.innerHeight
         if (totalScroll <= 0) return
         const p = Math.max(0, Math.min(1, -rect.top / totalScroll))
-        setScrollProgress(p)
+        {
+          const fadeFast = Math.max(0, 1 - p * 3.5)
+          if (socialSidebarRef.current) socialSidebarRef.current.style.opacity = fadeFast
+          if (scrollHintRef.current) scrollHintRef.current.style.opacity = fadeFast
+          const mc = mobileContentRef.current
+          if (mc) {
+            mc.style.opacity = Math.max(0, 1 - p * 2.2)
+            mc.style.transform = `translate3d(0, ${-p * 80}px, 0)`
+          }
+        }
 
         // Scrubbed Circular-Fly-Away scroll effect on "FAIZAN KHAN" and Role text.
         // Keep the desktop translateY(-50%) centering inside the JS transform,
@@ -155,18 +166,17 @@ export default function Hero({ isLoaded = true }) {
         {isMobile ? (
           // MOBILE LAYOUT
           <div
+            ref={mobileContentRef}
             style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               width: '100%',
-              padding: '0 24px',
+              height: '100%',
+              boxSizing: 'border-box',
+              padding: 'calc(84px + env(safe-area-inset-top, 0px)) 24px calc(16px + env(safe-area-inset-bottom, 0px))',
               zIndex: 10,
               pointerEvents: 'none',
-              marginTop: '40px',
-              opacity: Math.max(0, 1 - scrollProgress * 2.2),
-              transform: `translate3d(0, ${-scrollProgress * 80}px, 0)`,
-              transition: 'transform 0.05s linear',
             }}
           >
             {/* Status Pill */}
@@ -215,7 +225,7 @@ export default function Hero({ isLoaded = true }) {
                 letterSpacing: '-2px',
                 color: '#F0ECE3',
                 textAlign: 'center',
-                marginBottom: '16px',
+                marginBottom: '10px',
                 textShadow: '0 4px 20px rgba(0,0,0,0.8)',
               }}
             >
@@ -231,11 +241,12 @@ export default function Hero({ isLoaded = true }) {
               </span>
             </h1>
 
-            {/* Portrait Spacer for Mobile */}
+            {/* Portrait band (figure stands here, head→pants, uncropped) */}
             <div
               style={{
                 width: '100%',
-                height: 'clamp(280px, 50vh, 420px)',
+                flex: '1 1 auto',
+                minHeight: 0,
                 position: 'relative',
                 pointerEvents: 'none',
               }}
@@ -278,12 +289,13 @@ export default function Hero({ isLoaded = true }) {
               />
             </div>
 
-            {/* Socials Row */}
+            {/* Socials Row (shifted left clear of the corner robot) */}
             <div
               style={{
                 display: 'flex',
                 gap: '16px',
-                marginBottom: '28px',
+                marginBottom: '18px',
+                marginRight: '104px',
                 pointerEvents: 'auto',
               }}
             >
@@ -320,8 +332,9 @@ export default function Hero({ isLoaded = true }) {
               onClick={() => sound.playButtonClick()}
               style={{
                 width: '100%',
-                maxWidth: '280px',
-                padding: '14px 0',
+                maxWidth: '220px',
+                marginRight: '104px',
+                padding: '12px 0',
                 border: '1px solid #C9A96E',
                 color: '#C9A96E',
                 fontFamily: 'var(--font-space)',
@@ -339,7 +352,7 @@ export default function Hero({ isLoaded = true }) {
 
             <div
               style={{
-                marginTop: '20px',
+                marginTop: '12px',
                 fontFamily: 'var(--font-space)',
                 fontSize: '11px',
                 color: '#7A7572',
@@ -354,6 +367,7 @@ export default function Hero({ isLoaded = true }) {
           <>
             {/* Social sidebar */}
             <div
+              ref={socialSidebarRef}
               style={{
                 position: 'absolute',
                 left: '32px',
@@ -363,8 +377,6 @@ export default function Hero({ isLoaded = true }) {
                 flexDirection: 'column',
                 gap: '24px',
                 zIndex: 10,
-                opacity: Math.max(0, 1 - scrollProgress * 3.5),
-                transition: 'opacity 0.1s linear',
               }}
             >
               {SOCIALS.map((s) => (
@@ -481,9 +493,10 @@ export default function Hero({ isLoaded = true }) {
                 style={{
                   fontFamily: 'var(--font-space)',
                   fontSize: '13px',
-                  color: '#7A7572',
+                  color: '#B9B2A8',
                   letterSpacing: '2px',
                   marginBottom: '12px',
+                  textShadow: '0 2px 14px rgba(0,0,0,0.95)',
                 }}
               >
                 An
@@ -526,6 +539,7 @@ export default function Hero({ isLoaded = true }) {
 
             {/* Scroll indicator */}
             <div
+              ref={scrollHintRef}
               style={{
                 position: 'absolute',
                 bottom: '40px',
@@ -536,7 +550,6 @@ export default function Hero({ isLoaded = true }) {
                 alignItems: 'center',
                 gap: '8px',
                 zIndex: 10,
-                opacity: Math.max(0, 1 - scrollProgress * 3.5),
               }}
             >
               <div

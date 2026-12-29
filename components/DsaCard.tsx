@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useIsMobile } from '../hooks/useIsMobile'
+import GitHubCity from './GitHubCity'
 
 const PROFILES = [
   { label: 'LeetCode', href: 'https://leetcode.com/u/Faizan__Khan2910/', primary: false },
@@ -93,7 +94,7 @@ export default function DsaCard() {
       id="dsa"
       ref={cardRef}
       style={{
-        padding: isMobile ? '60px 20px' : '100px 100px',
+        padding: isMobile ? '60px 20px' : '100px 136px 100px 100px',
         maxWidth: '1400px',
         margin: '0 auto',
       }}
@@ -383,6 +384,9 @@ export default function DsaCard() {
           </div>
         </div>
       </div>
+
+      {/* GitHub contribution city — live data, below the profile links */}
+      <GitHubCity />
     </section>
   )
 }

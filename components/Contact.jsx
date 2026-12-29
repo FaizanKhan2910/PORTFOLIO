@@ -7,7 +7,7 @@ export default function Contact() {
   const isMobile = useIsMobile()
 
   return (
-    <section id="contact" style={{ padding: isMobile ? '80px 24px' : '140px 100px', background: '#0A0A0C', overflow: 'hidden' }}>
+    <section id="contact" style={{ padding: isMobile ? '80px 24px' : '140px 100px', background: 'linear-gradient(to bottom, rgba(5,4,3,0.40), rgba(4,3,2,0.72))', overflow: 'hidden' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
 
         <div className="reveal" style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: isMobile ? '40px' : '80px' }}>

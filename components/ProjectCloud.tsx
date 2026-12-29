@@ -127,7 +127,15 @@ export default function ProjectCloud({
     window.addEventListener('resize', handleResize)
 
     let lastTime = performance.now()
+    let isCloudVisible = true
+    const visObserver = new IntersectionObserver(
+      (entries) => { isCloudVisible = entries[0]?.isIntersecting ?? true },
+      { threshold: 0, rootMargin: '80px' }
+    )
+    if (containerRef.current) visObserver.observe(containerRef.current)
     const render = (now: number) => {
+      animFrameRef.current = requestAnimationFrame(render)
+      if (!isCloudVisible) { lastTime = now; return }
       const dt = Math.min((now - lastTime) * 0.001, 0.05)
       lastTime = now
 
@@ -172,8 +180,6 @@ export default function ProjectCloud({
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
           ctx.fillStyle = p.color
           ctx.globalAlpha = p.alpha
-          ctx.shadowColor = '#F5B942'
-          ctx.shadowBlur = p.size > 1.6 ? 7 : 3
           ctx.fill()
           ctx.restore()
         }
@@ -209,12 +215,12 @@ export default function ProjectCloud({
         }
       }
 
-      animFrameRef.current = requestAnimationFrame(render)
     }
 
     animFrameRef.current = requestAnimationFrame(render)
 
     return () => {
+      visObserver.disconnect()
       window.removeEventListener('resize', handleResize)
       if (animFrameRef.current !== null) {
         cancelAnimationFrame(animFrameRef.current)

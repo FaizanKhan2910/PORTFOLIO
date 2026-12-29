@@ -82,8 +82,8 @@ export default function CinematicParticles({
     const initParticles = (w: number, h: number) => {
       // Density calibrated to avoid visual noise while providing organic depth
       const count = isMobile
-        ? section === 'about' ? 24 : 32
-        : section === 'about' ? 55 : 75
+        ? section === 'about' ? 14 : 18
+        : section === 'about' ? 28 : 36
 
       const particles: Particle[] = []
       for (let i = 0; i < count; i++) {
@@ -116,12 +116,15 @@ export default function CinematicParticles({
     initParticles(width, height)
     window.addEventListener('resize', handleResize)
 
-    // Mouse tracking for subtle natural repulsion
+    // Mouse tracking for subtle natural repulsion (rect cached, not read per-move)
+    let cachedRect: DOMRect | null = null
+    const invalidateRect = () => { cachedRect = null }
+    window.addEventListener('scroll', invalidateRect, { passive: true })
     const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect()
+      if (!cachedRect) cachedRect = canvas.getBoundingClientRect()
       mouseRef.current = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
+        x: e.clientX - cachedRect.left,
+        y: e.clientY - cachedRect.top,
         active: true,
       }
     }
@@ -133,9 +136,20 @@ export default function CinematicParticles({
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
     document.addEventListener('mouseleave', handleMouseLeave)
 
-    // Animation Loop
+    // Animation Loop — paused while offscreen via IntersectionObserver
+    let isVisible = typeof IntersectionObserver === 'undefined'
+    let visObserver: IntersectionObserver | null = null
+    if (typeof IntersectionObserver !== 'undefined') {
+      visObserver = new IntersectionObserver(
+        (entries) => { isVisible = entries[0]?.isIntersecting ?? true },
+        { threshold: 0 }
+      )
+      visObserver.observe(container)
+    }
     let lastTime = performance.now()
     const render = (now: number) => {
+      animFrameId.current = requestAnimationFrame(render)
+      if (!isVisible) { lastTime = now; return }
       const dt = Math.min((now - lastTime) * 0.001, 0.05)
       lastTime = now
 
@@ -196,8 +210,6 @@ export default function CinematicParticles({
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
         ctx.fillStyle = p.color
         ctx.globalAlpha = p.alpha
-        ctx.shadowColor = '#F5B942'
-        ctx.shadowBlur = p.size > 1.4 ? 6 : 3
         ctx.fill()
         ctx.restore()
 
@@ -223,12 +235,13 @@ export default function CinematicParticles({
         }
       }
 
-      animFrameId.current = requestAnimationFrame(render)
     }
 
     animFrameId.current = requestAnimationFrame(render)
 
     return () => {
+      if (visObserver) visObserver.disconnect()
+      window.removeEventListener('scroll', invalidateRect)
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseleave', handleMouseLeave)

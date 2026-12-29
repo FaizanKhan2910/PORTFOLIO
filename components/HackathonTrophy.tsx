@@ -168,7 +168,16 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
     stage.addEventListener('pointermove', handlePointerMove)
     stage.addEventListener('pointerleave', handlePointerLeave)
 
+    let isStageVisible = true
+    const visObserver = new IntersectionObserver(
+      (entries) => { isStageVisible = entries[0]?.isIntersecting ?? true },
+      { threshold: 0 }
+    )
+    visObserver.observe(stage)
+
     const frame = () => {
+      particlesRafRef.current = requestAnimationFrame(frame)
+      if (!isStageVisible) return
       const W = dimsRef.current.w
       const H = dimsRef.current.h
       ctx.clearRect(0, 0, W, H)
@@ -239,12 +248,12 @@ export default function HackathonTrophy({ isMobile = false }: HackathonTrophyPro
         ctx.fill()
       }
 
-      particlesRafRef.current = requestAnimationFrame(frame)
     }
 
     particlesRafRef.current = requestAnimationFrame(frame)
 
     return () => {
+      visObserver.disconnect()
       window.removeEventListener('resize', resize)
       stage.removeEventListener('pointermove', handlePointerMove)
       stage.removeEventListener('pointerleave', handlePointerLeave)

@@ -21,6 +21,7 @@ export default function Cursor() {
     const onMove = (e) => {
       mouseX = e.clientX
       mouseY = e.clientY
+      if (!rafId) rafId = requestAnimationFrame(lerp)
       dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`
 
       // If hovering hero with its own custom lens and center dot, hide global cursor
@@ -37,6 +38,11 @@ export default function Cursor() {
       ringX += (mouseX - ringX) * 0.14
       ringY += (mouseY - ringY) * 0.14
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`
+      // Stop the loop once the ring settles; mousemove restarts it.
+      if (Math.abs(mouseX - ringX) < 0.1 && Math.abs(mouseY - ringY) < 0.1) {
+        rafId = 0
+        return
+      }
       rafId = requestAnimationFrame(lerp)
     }
 

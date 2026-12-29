@@ -2,14 +2,106 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
-  background-color: #000;
+  background-color: #050403;
   color: #fff;
   /* Safety net only — individual overflow sources are fixed at the source.
      clip (unlike hidden) creates no scroll container, so sticky positioning
      in the hero keeps working. */
   overflow-x: clip;
+}
+
+/* ==========================================================================
+   COSMIC BACKDROP — one continuous Golden Eclipse universe for the whole site.
+   A single fixed layer behind all content; sections scroll above it and must
+   stay transparent (no solid per-section backgrounds).
+   ========================================================================== */
+.fk-cosmic {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 52%, rgba(122, 78, 18, 0.28) 0%, rgba(28, 16, 4, 0.55) 55%, #050403 100%);
+}
+
+.fk-cosmic__img {
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/cosmic/golden-eclipse-mobile.webp');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 768px) {
+  .fk-cosmic__img {
+    background-image: url('/images/cosmic/golden-eclipse.webp');
+  }
+}
+
+/* Volumetric rays fanning from the central sun */
+.fk-cosmic__rays {
+  position: absolute;
+  inset: 0;
+  background:
+    conic-gradient(from 180deg at 50% 58%,
+      transparent 0deg, rgba(255, 214, 130, 0.05) 6deg, transparent 12deg,
+      transparent 38deg, rgba(255, 200, 110, 0.035) 44deg, transparent 52deg,
+      transparent 120deg, rgba(255, 214, 130, 0.045) 127deg, transparent 135deg,
+      transparent 205deg, rgba(255, 200, 110, 0.04) 212deg, transparent 220deg,
+      transparent 300deg, rgba(255, 214, 130, 0.035) 307deg, transparent 315deg,
+      transparent 360deg);
+}
+
+/* Golden fog banks (static gradients — no motion, no blur filter) */
+.fk-cosmic__fog {
+  position: absolute;
+  inset: 0;
+}
+
+.fk-cosmic__fog--far {
+  background:
+    radial-gradient(ellipse 70% 34% at 22% 68%, rgba(196, 142, 52, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 30% at 78% 60%, rgba(176, 118, 38, 0.13) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 26% at 50% 42%, rgba(232, 184, 96, 0.10) 0%, transparent 70%);
+}
+
+.fk-cosmic__fog--near {
+  background:
+    radial-gradient(ellipse 85% 30% at 50% 88%, rgba(150, 96, 30, 0.18) 0%, transparent 72%),
+    radial-gradient(ellipse 45% 22% at 12% 34%, rgba(212, 160, 70, 0.10) 0%, transparent 70%);
+}
+
+/* Static golden dust specks (pure CSS, zero runtime cost) */
+.fk-cosmic__dust {
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  background-image:
+    radial-gradient(rgba(232, 201, 126, 0.55) 1px, transparent 1.6px),
+    radial-gradient(rgba(240, 236, 227, 0.4) 1px, transparent 1.6px);
+  background-size: 190px 190px, 260px 260px;
+  background-position: 20px 30px, 90px 70px;
+}
+
+/* Readability gradients: obsidian top/bottom + gentle center lift under text */
+.fk-cosmic__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(4, 3, 2, 0.72) 0%, rgba(4, 3, 2, 0.38) 16%, rgba(4, 3, 2, 0.28) 40%, rgba(4, 3, 2, 0.48) 72%, rgba(4, 3, 2, 0.76) 100%),
+    radial-gradient(ellipse 115% 85% at 50% 45%, rgba(3, 2, 1, 0.30) 0%, rgba(3, 2, 1, 0.20) 55%, rgba(3, 2, 1, 0.48) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 img,

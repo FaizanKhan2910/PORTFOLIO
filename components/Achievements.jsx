@@ -11,7 +11,7 @@ export default function Achievements() {
       id="achievements"
       style={{
         padding: isMobile ? '80px 24px' : '140px 100px',
-        background: '#000000',
+        background: 'linear-gradient(to bottom, rgba(5,4,3,0.12), rgba(5,4,3,0.38))',
         position: 'relative',
         overflow: 'visible',
       }}

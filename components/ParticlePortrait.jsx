@@ -8,10 +8,10 @@ import * as THREE from 'three'
  * ─────────────────────────────────────────────
  */
 export const CONFIG = {
-  COUNT: 100000,
-  COUNT_MOBILE: 30000,
-  DOT_MIN: 0.8,
-  DOT_MAX: 1.6,
+  COUNT: 135000,
+  COUNT_MOBILE: 40000,
+  DOT_MIN: 1.05,
+  DOT_MAX: 2.1,
   LENS_RADIUS: [90, 0.09, 140],    // [minPx, vw fraction, maxPx] region of influence
   LENS_FOLLOW: 0.12,
   LENS_FEATHER: 2.0,
@@ -212,20 +212,8 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       boostContrast(octx, imgW, imgH)
       const data = octx.getImageData(0, 0, imgW, imgH).data
 
-      const isMob = width < 768
-      // Keep portrait clear of the fixed header and fit within the visible hero area.
-      const headerSpace = isMob ? 96 : 110 // header bottom + 32px gap
-      const availableH = Math.max(320, height - headerSpace - 8)
-      const tgtH = isMob
-        ? Math.min(height * 0.8, 620, availableH)
-        : Math.min(availableH, 1100)
-      const tgtW = tgtH * aspect
-      const maxCount = isMob ? CONFIG.COUNT_MOBILE : CONFIG.COUNT
-      stateRef.current.portraitLayout = { tgtH, headerSpace }
-
-      const gc = new THREE.Color(CONFIG.GOLD_COLOR)
-      const goldR = gc.r, goldG = gc.g, goldB = gc.b
-
+      // Opaque bounds first — layout is anchored hair→pants (not image edges),
+      // so the full portrait fits the screen with nothing cropped.
       let minX = imgW, maxX = 0, minY = imgH, maxY = 0
       for (let y = 0; y < imgH; y++) {
         for (let x = 0; x < imgW; x++) {
@@ -235,16 +223,45 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
           }
         }
       }
+      const opaqueTopFrac = minY / imgH
+      const opaqueFrac = Math.max(0.5, (maxY - minY) / imgH)
+
+      const isMob = width < 768
+      let tgtH, opaqueTopScreen
+      if (isMob) {
+        // Mobile band between the name block (top) and controls (bottom):
+        // the complete figure (head→pants) stands inside this band.
+        const bandTop = Math.round(height * 0.315)
+        const bandBottom = Math.round(height * 0.735)
+        const span = Math.max(220, bandBottom - bandTop)
+        tgtH = span / opaqueFrac
+        tgtH = Math.min(tgtH, (width * 0.88) / aspect)
+        opaqueTopScreen = bandTop
+      } else {
+        // Desktop: hair >=32px below header; portrait scaled ~4.5% larger so it
+        // fills the laptop screen, waistband/pants visible at the bottom edge.
+        const headerSpace = 110 // header bottom (14+64) + 32px gap
+        const span = Math.max(320, height - 14 - headerSpace)
+        tgtH = Math.min((span / opaqueFrac) * 1.045, 1250)
+        tgtH = Math.min(tgtH, (width * 0.6) / aspect)
+        opaqueTopScreen = headerSpace
+      }
+      const tgtW = tgtH * aspect
+      const maxCount = isMob ? CONFIG.COUNT_MOBILE : CONFIG.COUNT
+      stateRef.current.portraitLayout = { tgtH, opaqueTopScreen, opaqueTopFrac }
+
+      const gc = new THREE.Color(CONFIG.GOLD_COLOR)
+      const goldR = gc.r, goldG = gc.g, goldB = gc.b
 
       const opaqueArea = (maxX - minX) * (maxY - minY)
-      const targetCandidates = maxCount / 0.38
+      const targetCandidates = maxCount / 0.5
       const gridStep = Math.max(1, Math.sqrt((opaqueArea * 0.70) / targetCandidates))
 
       const collected = []
       for (let y = minY; y <= maxY; y += gridStep) {
         for (let x = minX; x <= maxX; x += gridStep) {
-          const jx = Math.round(x + (Math.random() - 0.5) * gridStep * 0.9)
-          const jy = Math.round(y + (Math.random() - 0.5) * gridStep * 0.9)
+          const jx = Math.round(x + (Math.random() - 0.5) * gridStep * 0.45)
+          const jy = Math.round(y + (Math.random() - 0.5) * gridStep * 0.45)
           if (jx < 0 || jx >= imgW || jy < 0 || jy >= imgH) continue
           const idx = (jy * imgW + jx) * 4
           if (data[idx + 3] < 100) continue
@@ -253,7 +270,7 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
           const g = data[idx + 1]
           const b = data[idx + 2]
           const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-          if (Math.random() > Math.pow(lum + 0.08, 1.6)) continue
+          if (Math.random() > 0.3 + 0.7 * Math.pow(lum, 1.3)) continue
 
           collected.push({ px: jx, py: jy, r, g, b, lum })
           if (collected.length >= maxCount) break
@@ -291,7 +308,7 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
         const faceCY = (0.5 - CONFIG.FACE_CY) * tgtH
         const dFace = Math.hypot(hx - faceCX, hy - faceCY)
         const relief = Math.max(0, 1 - dFace / 200) * 18
-        const hz = (Math.random() - 0.5) * 24 + relief
+        const hz = (Math.random() - 0.5) * 10 + relief
 
         homePos[i * 3] = hx
         homePos[i * 3 + 1] = hy
@@ -425,7 +442,7 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
 
             // ── 2. Idle breathing on portrait ─────────────────────────────
             if (uIntroP >= 0.95 && uReducedMotion < 0.5 && uHeroScroll < 0.10) {
-              pos.z += sin(uTime * 1.1) * 1.6 * aBright;
+              pos.z += sin(uTime * 1.1) * 0.8 * aBright;
             }
 
             // ── 3. Scroll Scatter across 3D screen ────────────────────────
@@ -545,9 +562,9 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
             }
             vColor = mix(aColor, sphereGold, uSphereMorph);
 
-            float twinkle = sin(uTime * 2.3 + aRandom * 12.56) * 0.12;
+            float twinkle = sin(uTime * 2.3 + aRandom * 12.56) * 0.05;
             float introFade = smoothstep(0.0, 0.14, uIntroP);
-            float portraitAlpha = introFade * scatterAlpha * dotMask * (0.88 + twinkle);
+            float portraitAlpha = introFade * scatterAlpha * dotMask * (0.94 + twinkle);
 
             float sphereTwinkle = sin(uTime * 3.2 + aRandom * 14.0) * 0.18;
             float sphereAlpha   = (0.86 + sphereTwinkle) * uSphereFade;
@@ -563,7 +580,7 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
             vec2  c = gl_PointCoord - 0.5;
             float d = length(c);
             if (d > 0.5) discard;
-            float alpha = vAlpha * (1.0 - smoothstep(0.36, 0.50, d));
+            float alpha = vAlpha * (1.0 - smoothstep(0.44, 0.50, d));
             if (alpha <= 0.002) discard;
             gl_FragColor = vec4(vColor, alpha);
           }
@@ -594,6 +611,7 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
           uLensR: { value: lensRadius },
           uLensAlpha: { value: 0 },
           uHeroScroll: { value: 0 },
+          uBaseAlpha: { value: 0.3 },
         },
         vertexShader: /* glsl */`
           varying vec2 vUv;
@@ -613,6 +631,7 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
           uniform float uLensR;
           uniform float uLensAlpha;
           uniform float uHeroScroll;
+          uniform float uBaseAlpha;
           varying vec2 vUv;
           varying vec2 vScreenPos;
           void main() {
@@ -621,7 +640,9 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
             float d    = distance(vScreenPos, uCursorScreen);
             float mask = 1.0 - smoothstep(uLensR * 0.25, uLensR * 0.95, d);
             float sFade= 1.0 - smoothstep(0.03, 0.18, uHeroScroll);
-            float a    = col.a * mask * uLensAlpha * sFade;
+            // Faint sharp photo underlay keeps features readable beneath the
+            // particles; the cursor lens still reveals the full-res photo.
+            float a    = col.a * sFade * clamp(uBaseAlpha + uLensAlpha * mask, 0.0, 1.0);
             if (a <= 0.002) discard;
             gl_FragColor = vec4(col.rgb, a);
           }
@@ -745,11 +766,20 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       st.sphereCenter.set(targetX, targetY, 0)
     }
 
-    window.addEventListener('scroll', updateScrollMetrics, { passive: true })
+    let scrollTicking = false
+    const onScrollThrottled = () => {
+      if (scrollTicking) return
+      scrollTicking = true
+      requestAnimationFrame(() => { scrollTicking = false; updateScrollMetrics() })
+    }
+    window.addEventListener('scroll', onScrollThrottled, { passive: true })
     updateScrollMetrics()
 
-    // ── Resize ────────────────────────────────────────────────────────────
+    // ── Resize (debounced — mobile URL-bar show/hide fires rapid resizes) ──
+    let resizeTimer = null
     const onResize = () => {
+      if (resizeTimer) clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(() => {
       width = window.innerWidth
       height = window.innerHeight
       camera.aspect = width / height
@@ -772,6 +802,7 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
         photoMat.uniforms.uLensR.value = lensRadius
       }
       updateScrollMetrics()
+      }, 120)
     }
     window.addEventListener('resize', onResize)
 
@@ -786,12 +817,22 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       const timeSec = now * 0.001
       const st = stateRef.current
 
-      updateScrollMetrics()
+      // Scroll metrics are updated by the passive scroll/resize listeners
+      // (not per-frame) to avoid forced layout reads in the render loop.
 
-      // Pause WebGL rendering loop when scrolled past About into Work/Projects section (zero GPU lag)
+      // Pause WebGL rendering when scrolled past About into Work/Projects
+      // (zero GPU lag). Clear once on pause so an anchor-jump (which skips
+      // the gradual fade frames) cannot freeze the portrait over later sections.
       if (st.heroScroll >= 1.0 && st.sphereFade <= 0.001) {
+        if (!st.portraitCleared) {
+          st.portraitCleared = true
+          renderer.setClearColor(0x000000, 0)
+          renderer.clear()
+          if (sparkleCtx) sparkleCtx.clearRect(0, 0, width, height)
+        }
         return
       }
+      st.portraitCleared = false
 
       let introP = 1.0
       if (!skipIntroAssembly) {
@@ -866,14 +907,12 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       // available viewport space (no bottom crop / no top clip on short laptops).
       const layout = st.portraitLayout
       let baseY = 0
-      if (window.innerWidth < 768) {
-        baseY = 0
-      } else if (layout) {
-        const topScreen = layout.headerSpace
-        const topWorldFromCenter = height / 2 - topScreen
-        // place portrait top at topScreen: topWorld = tgtH/2 + baseY = topWorldFromCenter
-        baseY = topWorldFromCenter - layout.tgtH / 2
-      } else {
+      if (layout) {
+        // Place the opaque top (hair) at opaqueTopScreen:
+        // planeTopScreen = opaqueTopScreen - opaqueTopFrac*tgtH
+        const planeTopScreen = layout.opaqueTopScreen - layout.opaqueTopFrac * layout.tgtH
+        baseY = (height / 2 - planeTopScreen) - layout.tgtH / 2
+      } else if (window.innerWidth >= 768) {
         baseY = Math.max(height * 0.07, 120)
       }
       portraitGroup.position.y = (baseY - tiltY * CONFIG.SHIFT_MAX_PX) * tiltInfluence
@@ -944,8 +983,9 @@ export default function ParticlePortrait({ isLoaded = true, skipIntroAssembly = 
       window.removeEventListener('mousemove', onMouseMove)
       window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('mouseleave', onMouseLeave)
-      window.removeEventListener('scroll', updateScrollMetrics)
+      window.removeEventListener('scroll', onScrollThrottled)
       window.removeEventListener('resize', onResize)
+      if (resizeTimer) clearTimeout(resizeTimer)
       if (pointsGeo) pointsGeo.dispose()
       if (pointsMat) pointsMat.dispose()
       if (photoMat) photoMat.dispose()

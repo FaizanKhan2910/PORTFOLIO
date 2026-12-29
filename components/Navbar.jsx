@@ -37,10 +37,13 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [showEmail, setShowEmail] = useState(false)
   const [active, setActive] = useState('')
-  const [progress, setProgress] = useState(0)
   const [hovered, setHovered] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const [spot, setSpot] = useState({ x: 50, y: 50, o: 0 })
+  // Scroll/mouse-driven visuals write straight to the DOM via refs — no
+  // React state updates (and no re-renders) inside scroll/mousemove handlers.
+  const progressRef = useRef(null)
+  const spotRef = useRef(null)
+  const scrolledRef = useRef(false)
   const isMobile = useIsMobile()
   const pathname = usePathname()
   const router = useRouter()
@@ -51,13 +54,23 @@ export default function Navbar() {
 
   useEffect(() => {
     const nav = navRef.current
+    let ticking = false
     const onScroll = () => {
-      const s = window.scrollY > 40
-      setScrolled(s)
-      if (nav) nav.dataset.scrolled = s ? '1' : '0'
-      const doc = document.documentElement
-      const max = doc.scrollHeight - window.innerHeight
-      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0)
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        ticking = false
+        const s = window.scrollY > 40
+        if (s !== scrolledRef.current) {
+          scrolledRef.current = s
+          setScrolled(s)
+          if (nav) nav.dataset.scrolled = s ? '1' : '0'
+        }
+        const doc = document.documentElement
+        const max = doc.scrollHeight - window.innerHeight
+        const pr = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+        if (progressRef.current) progressRef.current.style.transform = `scaleX(${pr})`
+      })
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -95,7 +108,10 @@ export default function Navbar() {
     const r = nav.getBoundingClientRect()
     const x = ((e.clientX - r.left) / r.width) * 100
     const y = ((e.clientY - r.top) / r.height) * 100
-    setSpot({ x, y, o: 1 })
+    if (spotRef.current) {
+      spotRef.current.style.background = `radial-gradient(180px circle at ${x}% ${y}%, rgba(212,175,55,0.22), rgba(212,175,55,0.06) 35%, transparent 70%)`
+      spotRef.current.style.opacity = '1'
+    }
     // magnetic links
     Object.values(linkRefs.current).forEach((el) => {
       if (!el) return
@@ -108,7 +124,7 @@ export default function Navbar() {
     })
   }
   const onNavMouseLeave = () => {
-    setSpot((s) => ({ ...s, o: 0 }))
+    if (spotRef.current) spotRef.current.style.opacity = '0'
     setHovered(false)
     Object.values(linkRefs.current).forEach((el) => { if (el) el.style.transform = 'translate(0,0)' })
   }
@@ -153,7 +169,7 @@ export default function Navbar() {
         {/* Orbiting beam border */}
         <span aria-hidden="true" className="fk-nav-beam" />
         {/* Cursor spotlight */}
-        <span aria-hidden="true" className="fk-nav-spot" style={{ background: `radial-gradient(180px circle at ${spot.x}% ${spot.y}%, rgba(212,175,55,0.22), rgba(212,175,55,0.06) 35%, transparent 70%)`, opacity: spot.o }} />
+        <span aria-hidden="true" ref={spotRef} className="fk-nav-spot" style={{ opacity: 0 }} />
 
         {/* Gold dust assembly (mount only) */}
         {mounted && !reduce && (
@@ -187,7 +203,7 @@ export default function Navbar() {
             .fk-nav-beam { background: conic-gradient(from 0deg, transparent 0%, transparent 20%, rgba(245,215,120,0.9) 35%, rgba(212,175,55,0.15) 42%, transparent 50%, transparent 100%); animation: fk-beam-spin-fallback 5.5s linear infinite; }
             @keyframes fk-beam-spin-fallback { to { transform: rotate(360deg); } }
           }
-          .fk-nav-spot { position:absolute; inset:0; pointer-events:none; transition: opacity 0.25s ease; mix-blend-mode: screen; }
+          .fk-nav-spot { position:absolute; inset:0; pointer-events:none; transition: opacity 0.25s ease; }
           .fk-nav-dust { position:absolute; inset:0; pointer-events:none; z-index:0; }
           .fk-nav-dust-p { position:absolute; border-radius:50%; background: radial-gradient(circle, #F6E3A2 0%, #D4AF37 70%, transparent 100%); box-shadow: 0 0 8px rgba(212,175,55,0.9); opacity:0; animation: fk-dust 1.1s cubic-bezier(0.16,1,0.3,1) forwards; }
           @keyframes fk-dust {
@@ -202,7 +218,7 @@ export default function Navbar() {
           .fk-nav-link .fk-pill { position:absolute; left:10%; right:10%; bottom:-8px; height:2px; border-radius:2px; background: linear-gradient(90deg, transparent, #D4AF37, transparent); box-shadow: 0 0 10px rgba(212,175,55,0.8); transform: scaleX(0); opacity:0; transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease; }
           .fk-nav-link.is-active { color: #F0E6C8 !important; }
           .fk-nav-link.is-active .fk-pill { transform: scaleX(1); opacity:1; }
-          .fk-nav-progress { position:absolute; left:0; bottom:0; height:2px; background: linear-gradient(90deg, #A97C2A, #F2D98A, #D4AF37); box-shadow: 0 0 12px rgba(212,175,55,0.9); width: 0%; transition: width 0.12s linear; z-index:3; }
+          .fk-nav-progress { position:absolute; left:0; bottom:0; height:2px; width:100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, #A97C2A, #F2D98A, #D4AF37); box-shadow: 0 0 12px rgba(212,175,55,0.9); z-index:3; }
           .fk-nav-cta { transition: all 0.28s ease; }
           .fk-nav-cta:hover { background: rgba(212,175,55,0.14) !important; border-color: rgba(212,175,55,0.85) !important; color: #F3E3B3 !important; box-shadow: 0 0 18px rgba(212,175,55,0.28); transform: translateY(-1px); }
           @media (prefers-reduced-motion: reduce) {
@@ -212,7 +228,7 @@ export default function Navbar() {
         ` }} />
 
         {/* scroll progress */}
-        <span aria-hidden="true" className="fk-nav-progress" style={{ width: `${progress * 100}%` }} />
+        <span aria-hidden="true" ref={progressRef} className="fk-nav-progress" />
 
         {/* Left: FK */}
         <div style={{ display: 'flex', alignItems: 'center', justifySelf: isMobile ? undefined : 'start', minWidth: 0 }}>

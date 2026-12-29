@@ -180,7 +180,7 @@ test.describe('portfolio smoke', () => {
         .map(a => (a as HTMLAnchorElement).href)
         .filter(Boolean)
     })
-    const unique = [...new Set(hrefs)]
+    const unique = Array.from(new Set(hrefs))
     expect(unique.length).toBeGreaterThan(0)
 
     for (const href of unique) {

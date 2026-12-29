@@ -1,6 +1,7 @@
 import { Inter, Space_Grotesk } from 'next/font/google'
 import './globals.css'
 import AIAssistant from '@/ai/AIAssistant'
+import CosmicBackground from '@/components/CosmicBackground'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -29,7 +30,13 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${space.variable}`}>
+      <head>
+        {/* Preload the cosmic landscape that anchors the whole site */}
+        <link rel="preload" as="image" href="/images/cosmic/golden-eclipse.webp" type="image/webp" media="(min-width: 768px)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/cosmic/golden-eclipse-mobile.webp" type="image/webp" media="(max-width: 767px)" fetchPriority="high" />
+      </head>
       <body className="noise">
+        <CosmicBackground />
         {children}
         <AIAssistant />
       </body>

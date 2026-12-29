@@ -330,7 +330,9 @@ function TimelineItem({ project, index, isMobile, isActive }) {
           width: isMobile ? '100%' : 'calc(50% - 50px)',
           maxWidth: '540px',
           borderRadius: '16px',
-          background: '#0B0B0D',
+          background: 'rgba(11, 11, 13, 0.80)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
           border: isHovered
             ? '1px solid rgba(229, 169, 123, 0.65)'
             : project.flagship
@@ -718,6 +720,7 @@ export default function Work() {
   const canvasRef = useRef(null)
   const [activeNodeIdx, setActiveNodeIdx] = useState(0)
   const nodeYPositionsRef = useRef([])
+  const activeIdxRef = useRef(0)
 
   // Lightweight scroll observer: updates active node and glowing laser beam
   useEffect(() => {
@@ -733,6 +736,10 @@ export default function Work() {
 
       const rect = section.getBoundingClientRect()
       const windowH = window.innerHeight
+      if (rect.bottom < 0 || rect.top > windowH) {
+        ticking = false
+        return
+      }
 
       // 1. Progress line scaleY (locked 60/120fps)
       const startTrigger = windowH * 0.7
@@ -766,7 +773,10 @@ export default function Work() {
       })
 
       nodeYPositionsRef.current = newPositions
-      setActiveNodeIdx(closestIdx)
+      if (closestIdx !== activeIdxRef.current) {
+        activeIdxRef.current = closestIdx
+        setActiveNodeIdx(closestIdx)
+      }
       ticking = false
     }
 
@@ -822,8 +832,16 @@ export default function Work() {
 
     let lastTime = performance.now()
     let animId = 0
+    let isCanvasVisible = true
+    const visObserver = new IntersectionObserver(
+      (entries) => { isCanvasVisible = entries[0]?.isIntersecting ?? true },
+      { threshold: 0 }
+    )
+    visObserver.observe(track)
 
     const render = (now) => {
+      animId = requestAnimationFrame(render)
+      if (!isCanvasVisible) { lastTime = now; return }
       const dt = Math.min((now - lastTime) * 0.001, 0.05)
       lastTime = now
       ctx.clearRect(0, 0, width, height)
@@ -851,12 +869,9 @@ export default function Work() {
         ctx.save()
         if (p.isCore) {
           ctx.fillStyle = `rgba(255, 245, 220, ${renderAlpha})`
-          ctx.shadowColor = 'rgba(255, 230, 160, 0.95)'
         } else {
           ctx.fillStyle = `rgba(229, 169, 123, ${renderAlpha})`
-          ctx.shadowColor = 'rgba(229, 169, 123, 0.85)'
         }
-        ctx.shadowBlur = renderSize * 3.5
         ctx.beginPath()
         ctx.arc(px, py, Math.max(0.8, renderSize), 0, Math.PI * 2)
         ctx.fill()
@@ -866,8 +881,8 @@ export default function Work() {
       // Orbital Spark Ring around active node
       const nodePositions = nodeYPositionsRef.current
       const activeY =
-        nodePositions[activeNodeIdx] !== undefined
-          ? nodePositions[activeNodeIdx]
+        nodePositions[activeIdxRef.current] !== undefined
+          ? nodePositions[activeIdxRef.current]
           : height * 0.2
       const ringCount = isMobile ? 16 : 26
       const timeSec = now * 0.001
@@ -882,24 +897,21 @@ export default function Work() {
 
         ctx.fillStyle =
           depthR > 0.5 ? 'rgba(255, 248, 230, 0.95)' : 'rgba(229, 169, 123, 0.55)'
-        ctx.shadowColor = 'rgba(229, 169, 123, 0.9)'
-        ctx.shadowBlur = 6
         ctx.beginPath()
         ctx.arc(rx, ry, depthR > 0.5 ? 2.2 : 1.4, 0, Math.PI * 2)
         ctx.fill()
       }
       ctx.restore()
-
-      animId = requestAnimationFrame(render)
     }
 
     animId = requestAnimationFrame(render)
 
     return () => {
+      visObserver.disconnect()
       window.removeEventListener('resize', handleResize)
       if (animId) cancelAnimationFrame(animId)
     }
-  }, [isMobile, activeNodeIdx])
+  }, [isMobile])
 
   return (
     <section
@@ -907,7 +919,7 @@ export default function Work() {
       ref={sectionRef}
       style={{
         position: 'relative',
-        background: '#000000',
+        background: 'transparent',
         color: '#F0ECE3',
         padding: isMobile ? '80px 20px 100px' : '120px 48px 140px',
         overflow: 'hidden',

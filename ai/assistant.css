@@ -690,8 +690,7 @@
     height: 120px;
   }
   .fk-robot-greeting {
-    max-width: 180px;
-    font-size: 12px;
+    display: none;
   }
   .fkai-panel {
     left: auto;

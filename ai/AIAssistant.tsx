@@ -227,7 +227,7 @@ export default function AIAssistant() {
   const [webglFailed, setWebglFailed] = useState(false)
   const [chatError, setChatError] = useState(false)
   const [portalReady, setPortalReady] = useState(false)
-  const [footerLift, setFooterLift] = useState(0)
+  const rootRef = useRef<HTMLDivElement>(null)
   const grandPlayedRef = useRef(false)
   const prevHeroActiveRef = useRef(false)
   const focusTimerRef = useRef<number | null>(null)
@@ -235,19 +235,32 @@ export default function AIAssistant() {
 
   useEffect(() => { setPortalReady(true) }, [])
 
-  // Move robot above footer when footer is visible
+  // Move robot above footer when footer is visible — writes the CSS var
+  // directly to the DOM (no React state updates during scroll).
   useEffect(() => {
     const footer = document.querySelector('footer')
     if (!footer) return
+    let last = -1
+    let rafId = 0
     const update = () => {
-      const r = footer.getBoundingClientRect()
-      const overlap = Math.max(0, window.innerHeight - r.top)
-      setFooterLift(overlap)
+      cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(() => {
+        const r = footer.getBoundingClientRect()
+        const overlap = Math.round(Math.max(0, window.innerHeight - r.top))
+        if (overlap !== last) {
+          last = overlap
+          rootRef.current?.style.setProperty('--fk-footer-lift', `${overlap}px`)
+        }
+      })
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
-    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
   }, [])
 
   const nextId = useRef(1)
@@ -655,7 +668,7 @@ export default function AIAssistant() {
   sendMessageRef.current = sendMessage
 
   const ui = (
-    <div className="fkai-root" style={{ ["--fk-footer-lift" as any]: `${footerLift}px` }}>
+    <div className="fkai-root" ref={rootRef}>
       {/* WhatsApp-inspired Sci-Fi Chat Panel */}
       <AnimatePresence>
         {open && (
